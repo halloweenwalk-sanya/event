@@ -56,11 +56,49 @@
     .stat-num { font-size: 1.3rem; font-weight: bold; color: #ff9800; }
     .highlight-card { background: #1f2937; border: 1px solid #ff9800; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
 
-    /* マップ2種表示カード */
+    /* マップ2種 画面内直接表示カード */
     .map-subcard { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
     .map-subcard:last-child { margin-bottom: 0; }
-    .map-subcard-title { font-weight: bold; font-size: 0.94rem; margin-bottom: 8px; color: #fbd38d; }
-    .map-preview-img { width: 100%; height: auto; border-radius: 6px; border: 1px solid #4a5568; margin-bottom: 8px; display: block; }
+    .map-subcard-title { font-weight: bold; font-size: 0.94rem; margin-bottom: 8px; color: #fbd38d; display: flex; justify-content: space-between; align-items: center; }
+    .map-tap-hint { font-size: 0.72rem; color: #a0aec0; font-weight: normal; }
+    .map-preview-img { width: 100%; height: auto; border-radius: 6px; border: 1px solid #4a5568; display: block; cursor: zoom-in; background: #111827; }
+    .map-embed-frame { width: 100%; height: 340px; border: 1px solid #4a5568; border-radius: 6px; background: #111827; display: block; }
+    .map-fallback-note { font-size: 0.78rem; color: #a0aec0; margin-top: 8px; text-align: center; }
+
+    /* 同一画面内 拡大モーダル（別画面へ遷移せず拡大確認） */
+    .map-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.95);
+      display: none;
+      flex-direction: column;
+      padding: 12px;
+    }
+    .map-modal.show { display: flex; }
+    .map-modal-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      color: #fbd38d;
+      font-weight: bold;
+      font-size: 0.92rem;
+    }
+    .map-modal-body {
+      flex: 1;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .map-modal-body img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+    }
 
     /* スレッド掲示板スタイル */
     .pin-card { background: #2b2118; border: 1px solid #ff9800; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
@@ -75,6 +113,17 @@
   </style>
 </head>
 <body>
+
+<!-- 地図 画面内拡大モーダル -->
+<div id="mapModal" class="map-modal" onclick="if(event.target.id==='mapModal') closeMapModal()">
+  <div class="map-modal-bar">
+    <span id="mapModalTitle">地図の拡大表示</span>
+    <button type="button" class="btn-small" onclick="closeMapModal()">✕ 閉じる</button>
+  </div>
+  <div class="map-modal-body">
+    <img id="mapModalImg" src="" alt="拡大地図">
+  </div>
+</div>
 
 <div class="container">
   <div id="loadingSection" class="card" style="text-align:center; padding:40px 20px;">
@@ -419,7 +468,6 @@
     const listEl = document.getElementById('topAnnouncementsList');
     const countEl = document.getElementById('topAnnouncementsCount');
 
-    // 掲示板公開フラグに関わらず、運営からのお知らせが1件以上あれば最上部に表示
     if (!Array.isArray(announcements) || announcements.length === 0) {
       sec.style.display = 'none';
       listEl.innerHTML = '';
@@ -440,23 +488,96 @@
     `).join('');
   }
 
-  function buildMapSubCardHtml(title, url, btnLabel, isPrimaryBtn) {
+  // ==========================================
+  // 地図 画面内直接表示＆同一画面拡大モーダル
+  // ==========================================
+  function extractDriveFileId(url) {
+    const clean = String(url || '').trim();
+    const m = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    return (m && m[1]) ? m[1] : '';
+  }
+
+  function onInlineMapImgError(imgEl) {
+    const step = Number(imgEl.getAttribute('data-step') || '0');
+    const fileId = imgEl.getAttribute('data-fid') || '';
+    if (!fileId) return;
+
+    if (step === 0) {
+      imgEl.setAttribute('data-step', '1');
+      imgEl.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fileId);
+    } else if (step === 1) {
+      imgEl.setAttribute('data-step', '2');
+      imgEl.src = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(fileId);
+    } else {
+      imgEl.style.display = 'none';
+      const fallback = imgEl.nextElementSibling;
+      if (fallback) fallback.style.display = 'block';
+    }
+  }
+
+  function openMapModal(imgEl, title) {
+    const modal = document.getElementById('mapModal');
+    document.getElementById('mapModalTitle').innerText = title || '地図の拡大表示';
+    document.getElementById('mapModalImg').src = imgEl.currentSrc || imgEl.src;
+    modal.classList.add('show');
+  }
+
+  function closeMapModal() {
+    document.getElementById('mapModal').classList.remove('show');
+  }
+
+  function buildMapSubCardHtml(title, url) {
     const cleanUrl = String(url || '').trim();
     if (!cleanUrl) return '';
 
-    let previewImgHtml = '';
-    const driveMatch = cleanUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || cleanUrl.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    if (driveMatch && driveMatch[1]) {
-      const imgSrc = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(driveMatch[1]);
-      previewImgHtml = `<img src="${imgSrc}" alt="${escapeHtml(title)}" class="map-preview-img" onerror="this.style.display='none'">`;
+    const driveId = extractDriveFileId(cleanUrl);
+    if (driveId) {
+      const primarySrc = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveId) + '&sz=w1600';
+      return `
+        <div class="map-subcard">
+          <div class="map-subcard-title">
+            <span>${escapeHtml(title)}</span>
+            <span class="map-tap-hint">タップで拡大</span>
+          </div>
+          <img
+            src="${primarySrc}"
+            data-fid="${escapeHtml(driveId)}"
+            data-step="0"
+            alt="${escapeHtml(title)}"
+            class="map-preview-img"
+            onclick="openMapModal(this, '${escapeHtml(title)}')"
+            onerror="onInlineMapImgError(this)">
+          <div class="map-fallback-note" style="display:none;">
+            画像を読み込めませんでした。管理者へドライブ共有設定をご確認ください。
+          </div>
+        </div>
+      `;
     }
 
-    const btnClass = isPrimaryBtn ? 'btn' : 'btn btn-sub';
+    // GoogleマイマップURLの場合も別画面ではなくiframeで画面内に直接表示
+    const myMapMatch = cleanUrl.match(/maps\/d\/(?:u\/\d+\/)?(?:edit|viewer|embed)\?([^#]+)/);
+    if (myMapMatch) {
+      const embedUrl = 'https://www.google.com/maps/d/embed?' + myMapMatch[1];
+      return `
+        <div class="map-subcard">
+          <div class="map-subcard-title"><span>${escapeHtml(title)}</span></div>
+          <iframe src="${escapeHtml(embedUrl)}" class="map-embed-frame" loading="lazy"></iframe>
+        </div>
+      `;
+    }
+
+    // 直接画像URLの場合も画面内に直接表示
     return `
       <div class="map-subcard">
-        <div class="map-subcard-title">${escapeHtml(title)}</div>
-        ${previewImgHtml}
-        <a href="${escapeHtml(cleanUrl)}" target="_blank" rel="noopener" class="${btnClass}">${escapeHtml(btnLabel)}</a>
+        <div class="map-subcard-title">
+          <span>${escapeHtml(title)}</span>
+          <span class="map-tap-hint">タップで拡大</span>
+        </div>
+        <img
+          src="${escapeHtml(cleanUrl)}"
+          alt="${escapeHtml(title)}"
+          class="map-preview-img"
+          onclick="openMapModal(this, '${escapeHtml(title)}')">
       </div>
     `;
   }
@@ -529,12 +650,12 @@
       document.getElementById('menu3').innerHTML = `<div style="color:#fbd38d;">※参加締切後にグループと準備するお菓子の数を計算して公開します。</div>`;
     }
 
-    // 4. マップの確認（散策経路の地図・お菓子スポットの地図の2種表示）
+    // 4. マップの確認（散策経路の地図・お菓子スポットの地図を画面内に直接表示）
     const routeUrl = String(data.config.mapUrl || '').trim();
     const spotUrl = String(data.config.spotMapUrl || '').trim();
     if (data.config.isMapPublished && (routeUrl || spotUrl)) {
-      const routeCard = buildMapSubCardHtml('🚶 散策経路の地図', routeUrl, '散策経路の地図を開く', false);
-      const spotCard = buildMapSubCardHtml('🍬 お菓子スポットの地図', spotUrl, 'お菓子スポットの地図を拡大して見る', true);
+      const routeCard = buildMapSubCardHtml('🚶 散策経路の地図', routeUrl);
+      const spotCard = buildMapSubCardHtml('🍬 お菓子スポットの地図', spotUrl);
       document.getElementById('menu4').innerHTML = routeCard + spotCard;
     } else {
       document.getElementById('menu4').innerHTML = `<div style="color:#fbd38d;">※スポット確定後にマップを公開します。</div>`;
@@ -725,7 +846,6 @@
   function renderBoardView(board) {
     const box = document.getElementById('menu5');
 
-    // 最上部のお知らせボックスも最新状態に同期
     renderTopAnnouncements(board.announcements || []);
 
     let annHtml = '';
