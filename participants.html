@@ -27,6 +27,42 @@
       align-items: center;
     }
 
+    /* 一括計算ボタンボックス */
+    .batch-candy-box {
+      background: #1f2937;
+      border: 1px solid #4a5568;
+      border-radius: 10px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .batch-candy-info {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .batch-candy-formula {
+      color: #fbd38d;
+      font-weight: bold;
+      display: block;
+      margin-top: 2px;
+      font-size: 0.75rem;
+    }
+    .btn-batch-calc {
+      width: 100%;
+      padding: 10px 12px;
+      background: #2b6cb0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-batch-calc:disabled {
+      background: #718096;
+      cursor: not-allowed;
+    }
+
     .list-header {
       display: flex;
       justify-content: space-between;
@@ -120,13 +156,12 @@
       font-size: 0.75rem;
     }
 
-    /* お菓子スポット・所属グループ・準備お菓子数をさらにコンパクト幅に設定 */
     col.c-no    { width: 24px; }
     col.c-addr  { width: 62px; }
     col.c-type  { width: 54px; }
-    col.c-spot  { width: 40px; }
-    col.c-group { width: 40px; }
-    col.c-candy { width: 40px; }
+    col.c-spot  { width: 42px; }
+    col.c-group { width: 42px; }
+    col.c-candy { width: 38px; }
 
     table.sheet-table thead th {
       background: #111827;
@@ -261,6 +296,11 @@
     .combo-wrap:focus-within {
       border-color: #ff9800;
     }
+    .combo-wrap.is-locked {
+      background: #1a202c;
+      border-color: #374151;
+      opacity: 0.65;
+    }
     .combo-wrap input {
       flex: 1;
       min-width: 0;
@@ -273,6 +313,10 @@
       margin: 0;
       text-align: center;
     }
+    .combo-wrap input:disabled {
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
     .combo-wrap input:focus {
       outline: none;
     }
@@ -282,16 +326,33 @@
       border-left: 1px solid #475569;
       color: #fbd38d;
       padding: 0 2px;
-      font-size: 0.5rem;
+      font-size: 0.54rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .combo-arrow:active {
+    .combo-arrow:disabled {
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .combo-arrow:not(:disabled):active {
       background: #ff7a00;
       color: #fff;
+    }
+
+    /* 読み取り専用セル表示（準備お菓子数・連動ロック項目など） */
+    .cell-readonly {
+      display: inline-block;
+      width: 100%;
+      padding: 5px 2px;
+      border-radius: 4px;
+      background: #1a202c;
+      border: 1px dashed #374151;
+      color: #cbd5e0;
+      font-size: 0.7rem;
+      text-align: center;
     }
 
     .combo-popup {
@@ -429,7 +490,18 @@
   <div id="mainSection" style="display:none;">
     <div class="card">
       <h1 id="pageEventName">参加者ステータス編集</h1>
-      <div class="sub-title">受付期間にかかわらず下記5項目をいつでも編集できます</div>
+      <div class="sub-title">受付期間にかかわらず参加者のステータスを編集できます</div>
+
+      <!-- 準備お菓子数 一括自動計算・更新ボタン -->
+      <div class="batch-candy-box">
+        <div class="batch-candy-info">
+          現在のスポット数：<strong id="batchSpotCount" style="color:#ff9800;">0</strong> ヶ所
+          <span class="batch-candy-formula">計算式：子どもの人数 × スポット数 ＋ 2（欠席は 0 ／ 個別編集不可）</span>
+        </div>
+        <button type="button" id="batchCalcBtn" class="btn-batch-calc" onclick="runBatchCalcCandy()">
+          🧮 お菓子数を一括計算して更新（子×スポット+2）
+        </button>
+      </div>
 
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 番地・グループで検索（例: 6004 / A）" oninput="onSearchOrFilterChange()">
 
@@ -451,7 +523,7 @@
         </div>
       </div>
 
-      <div class="note" id="sheetHintNote">※見出しをタップすると並び替えできます。右上の「編集」で全セルを直接編集できます。</div>
+      <div class="note" id="sheetHintNote">※見出しをタップすると並び替えできます。右上の「編集」で編集モードに入れます。</div>
 
       <div class="sheet-wrap">
         <table class="sheet-table" id="participantsTable">
@@ -512,8 +584,7 @@
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_f8vuCGQwmsg8N9CcItGBMe1YVWSkhCP5ubdoK8CM4xGxx8yk3RAgIJDBGNu4vI4C/exec';
   const ADMIN_HASH_SALT = 'hw_sanya_admin_salt_2027';
 
-  const GROUP_OPTIONS = ['未定', '対象外', 'A', 'B', 'C', 'D', 'E'];
-  const CANDY_OPTIONS = ['未定', '0', '10', '15', '20', '25', '30'];
+  const GROUP_OPTIONS = ['未定', 'A', 'B', 'C', 'D', 'E'];
 
   let cachedHash = '';
   let allParticipants = [];
@@ -651,8 +722,68 @@
   }
 
   function renderAll() {
+    document.getElementById('batchSpotCount').innerText = Number(summaryData.totalSpots) || 0;
     renderParticipants();
     renderGroupSummary();
+  }
+
+  // ==========================================
+  // ステータス編集ルール判定ヘルパー
+  // ==========================================
+  function getEditPermissions(typeStr) {
+    const t = String(typeStr || '');
+    const isAbsent = t.includes('欠席');
+    const isWalkOnly = !isAbsent && t.includes('散策のみ');
+    const isSpotLinked = !isAbsent && !isWalkOnly; // 両方 または スポットのみ
+    return {
+      isAbsent: isAbsent,
+      isWalkOnly: isWalkOnly,
+      isSpotLinked: isSpotLinked,
+      canEditSpot: isSpotLinked,
+      canEditGroup: isWalkOnly // 両方・スポットはお菓子スポットと自動連動、欠席はロック
+    };
+  }
+
+  async function runBatchCalcCandy() {
+    const spots = Number(summaryData.totalSpots) || 0;
+    if (!confirm(`全世帯の準備お菓子数を「子どもの人数 × ${spots}（スポット数）＋ 2」で一括更新しますか？\n（※欠席世帯は「0」になります）`)) {
+      return;
+    }
+
+    const btn = document.getElementById('batchCalcBtn');
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = '一括計算・更新中...';
+
+    try {
+      const data = await postGas({
+        action: 'adminBatchCalcCandy',
+        passwordHash: cachedHash
+      });
+
+      if (!data || !data.success) {
+        alert((data && data.message) || '一括更新に失敗しました。');
+        return;
+      }
+
+      isEditMode = false;
+      draftEdits = {};
+      updateEditButtonUI();
+
+      if (Array.isArray(data.participants)) {
+        allParticipants = data.participants.map(normalizeParticipantRow);
+      }
+      if (data.summary) {
+        summaryData = data.summary;
+      }
+      renderAll();
+      showToast(data.message + (data.calcDetail ? `（${data.calcDetail}）` : ''));
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
   }
 
   function toggleSort(key) {
@@ -754,11 +885,12 @@
     return p.token || ('row_' + p.rowNumber);
   }
 
-  function openComboPopup(arrowBtn, listType) {
+  function openComboPopup(arrowBtn) {
+    if (arrowBtn.disabled) return;
     const popup = document.getElementById('comboPopup');
     const wrap = arrowBtn.closest('.combo-wrap');
     const input = wrap ? wrap.querySelector('input') : null;
-    if (!input) return;
+    if (!input || input.disabled) return;
 
     if (popup.classList.contains('show') && activeComboInput === input) {
       closeComboPopup();
@@ -766,14 +898,13 @@
     }
 
     activeComboInput = input;
-    const options = (listType === 'candy') ? CANDY_OPTIONS : GROUP_OPTIONS;
-    popup.innerHTML = options.map(opt =>
+    popup.innerHTML = GROUP_OPTIONS.map(opt =>
       `<div class="combo-option" onclick="selectComboOption('${escapeHtml(opt)}')">${escapeHtml(opt)}</div>`
     ).join('');
 
     const rect = wrap.getBoundingClientRect();
-    popup.style.minWidth = Math.max(rect.width, 68) + 'px';
-    popup.style.left = Math.min(rect.left, window.innerWidth - 84) + 'px';
+    popup.style.minWidth = Math.max(rect.width, 72) + 'px';
+    popup.style.left = Math.min(rect.left, window.innerWidth - 90) + 'px';
 
     const spaceBelow = window.innerHeight - rect.bottom;
     if (spaceBelow < 180 && rect.top > 180) {
@@ -805,45 +936,98 @@
     const rows = document.querySelectorAll('#participantsTbody tr[data-key]');
     rows.forEach(tr => {
       const key = tr.getAttribute('data-key');
+      const prev = draftEdits[key] || allParticipants.find(p => getItemKey(p) === key) || {};
       const addrEl = tr.querySelector('.inp-addr');
       const typeEl = tr.querySelector('.inp-type');
       const spotEl = tr.querySelector('.inp-spot');
       const groupEl = tr.querySelector('.inp-group');
-      const candyEl = tr.querySelector('.inp-candy');
-      if (addrEl && typeEl && spotEl && groupEl && candyEl) {
+      if (addrEl && typeEl) {
         draftEdits[key] = {
           address: addrEl.value.trim(),
           type: typeEl.value,
-          candySpot: spotEl.value.trim() || '未定',
-          group: groupEl.value.trim() || '未定',
-          candy: normalizeCandyText(candyEl.value)
+          candySpot: spotEl ? (spotEl.value.trim() || '未定') : (prev.candySpot || '未定'),
+          group: groupEl ? (groupEl.value.trim() || '未定') : (prev.group || '未定'),
+          candy: prev.candy !== undefined ? prev.candy : '未定'
         };
       }
     });
   }
 
-  function onCellInputChanged(key) {
+  // 参加形態の変更時：ルールに従って自動更新＆行を再描画
+  function onTypeSelectChanged(key, newType) {
+    closeComboPopup();
+    const orig = allParticipants.find(p => getItemKey(p) === key);
+    if (!orig) return;
+
+    const cur = draftEdits[key] || Object.assign({}, orig);
+    cur.type = newType;
+
+    if (newType.includes('欠席')) {
+      cur.candySpot = '対象外';
+      cur.group = '対象外';
+      cur.candy = '0';
+    } else if (newType.includes('散策のみ')) {
+      cur.candySpot = '対象外';
+      if (cur.group === '対象外') cur.group = '未定';
+      cur.candy = orig.candy;
+    } else {
+      // 両方・スポットのみ：お菓子スポットと所属グループを連動
+      if (cur.candySpot === '対象外') cur.candySpot = '未定';
+      cur.group = cur.candySpot;
+      cur.candy = orig.candy;
+    }
+
+    draftEdits[key] = cur;
+    renderAll();
+  }
+
+  // お菓子スポットの変更時（両方・スポットのみ）：所属グループを同じ値へ自動連動
+  function onSpotInputChanged(key) {
     const tr = document.querySelector(`#participantsTbody tr[data-key="${CSS.escape(key)}"]`);
     const orig = allParticipants.find(p => getItemKey(p) === key);
     if (!tr || !orig) return;
 
-    const addr = tr.querySelector('.inp-addr').value.trim();
-    const type = tr.querySelector('.inp-type').value;
-    const spot = tr.querySelector('.inp-spot').value.trim() || '未定';
-    const group = tr.querySelector('.inp-group').value.trim() || '未定';
-    const candy = normalizeCandyText(tr.querySelector('.inp-candy').value);
+    const cur = draftEdits[key] || Object.assign({}, orig);
+    const spotVal = tr.querySelector('.inp-spot').value.trim() || '未定';
+    cur.candySpot = spotVal;
 
-    draftEdits[key] = { address: addr, type: type, candySpot: spot, group: group, candy: candy };
+    const perm = getEditPermissions(cur.type);
+    if (perm.isSpotLinked) {
+      cur.group = spotVal;
+      const groupEl = tr.querySelector('.inp-group');
+      if (groupEl) groupEl.value = spotVal;
+    }
 
-    const modified =
-      addr !== orig.address ||
-      type !== orig.type ||
-      spot !== (orig.candySpot || '未定') ||
-      group !== (orig.group || '未定') ||
-      candy !== (orig.candy || '未定');
-
-    tr.classList.toggle('row-modified', modified);
+    draftEdits[key] = cur;
+    updateRowModifiedClass(tr, orig, cur);
     renderGroupSummary();
+  }
+
+  function onGeneralCellChanged(key) {
+    const tr = document.querySelector(`#participantsTbody tr[data-key="${CSS.escape(key)}"]`);
+    const orig = allParticipants.find(p => getItemKey(p) === key);
+    if (!tr || !orig) return;
+
+    const cur = draftEdits[key] || Object.assign({}, orig);
+    const addrEl = tr.querySelector('.inp-addr');
+    const groupEl = tr.querySelector('.inp-group');
+
+    if (addrEl) cur.address = addrEl.value.trim();
+    if (groupEl && !groupEl.disabled) cur.group = groupEl.value.trim() || '未定';
+
+    draftEdits[key] = cur;
+    updateRowModifiedClass(tr, orig, cur);
+    renderGroupSummary();
+  }
+
+  function updateRowModifiedClass(tr, orig, cur) {
+    const modified =
+      cur.address !== orig.address ||
+      cur.type !== orig.type ||
+      (cur.candySpot || '未定') !== (orig.candySpot || '未定') ||
+      (cur.group || '未定') !== (orig.group || '未定') ||
+      (cur.candy || '未定') !== (orig.candy || '未定');
+    tr.classList.toggle('row-modified', modified);
   }
 
   function updateEditButtonUI() {
@@ -857,13 +1041,13 @@
       btn.classList.add('saving-mode');
       cancelBtn.style.display = 'inline-block';
       table.classList.add('editing-active');
-      hint.textContent = '✏️ 編集中：▼ボタンで候補リストを開けます。完了したら「保存する」を押してください。';
+      hint.textContent = '✏️ 編集中：両方/スポットはスポット変更でグループ自動連動・散策はスポット不可・欠席は対象外/対象外/0固定・お菓子数は一括ボタンで更新。';
     } else {
       btn.textContent = '編集';
       btn.classList.remove('saving-mode');
       cancelBtn.style.display = 'none';
       table.classList.remove('editing-active');
-      hint.textContent = '※見出しをタップすると並び替えできます。右上の「編集」で全セルを直接編集できます。';
+      hint.textContent = '※見出しをタップすると並び替えできます。右上の「編集」で編集モードに入れます。';
     }
   }
 
@@ -941,8 +1125,7 @@
           address: item.draft.address,
           type: item.draft.type,
           candySpot: item.draft.candySpot || '未定',
-          group: item.draft.group || '未定',
-          candy: item.draft.candy || '未定'
+          group: item.draft.group || '未定'
         });
 
         if (!data || !data.success) {
@@ -1057,6 +1240,7 @@
       const key = item.key;
 
       if (isEditMode) {
+        const perm = getEditPermissions(cur.type);
         const isModified =
           cur.address !== p.address ||
           cur.type !== p.type ||
@@ -1072,28 +1256,25 @@
           <tr data-key="${escapeHtml(key)}" class="${isModified ? 'row-modified' : ''}">
             <td class="col-no">${item.rowNo}</td>
             <td class="col-addr">
-              <input type="text" class="cell-input inp-addr" value="${escapeHtml(cur.address)}" oninput="onCellInputChanged('${escapeHtml(key)}')">
+              <input type="text" class="cell-input inp-addr" value="${escapeHtml(cur.address)}" oninput="onGeneralCellChanged('${escapeHtml(key)}')">
             </td>
             <td>
-              <select class="cell-select inp-type" onchange="onCellInputChanged('${escapeHtml(key)}')">${typeOpts}</select>
+              <select class="cell-select inp-type" onchange="onTypeSelectChanged('${escapeHtml(key)}', this.value)">${typeOpts}</select>
             </td>
             <td>
-              <div class="combo-wrap">
-                <input type="text" class="inp-spot" value="${escapeHtml(cur.candySpot)}" oninput="onCellInputChanged('${escapeHtml(key)}')">
-                <button type="button" class="combo-arrow" onclick="openComboPopup(this, 'group')">▼</button>
+              <div class="combo-wrap ${perm.canEditSpot ? '' : 'is-locked'}">
+                <input type="text" class="inp-spot" value="${escapeHtml(cur.candySpot)}" ${perm.canEditSpot ? '' : 'disabled'} oninput="onSpotInputChanged('${escapeHtml(key)}')">
+                <button type="button" class="combo-arrow" ${perm.canEditSpot ? '' : 'disabled'} onclick="openComboPopup(this)">▼</button>
               </div>
             </td>
             <td>
-              <div class="combo-wrap">
-                <input type="text" class="inp-group" value="${escapeHtml(cur.group)}" oninput="onCellInputChanged('${escapeHtml(key)}')">
-                <button type="button" class="combo-arrow" onclick="openComboPopup(this, 'group')">▼</button>
+              <div class="combo-wrap ${perm.canEditGroup ? '' : 'is-locked'}">
+                <input type="text" class="inp-group" value="${escapeHtml(cur.group)}" ${perm.canEditGroup ? '' : 'disabled'} oninput="onGeneralCellChanged('${escapeHtml(key)}')">
+                <button type="button" class="combo-arrow" ${perm.canEditGroup ? '' : 'disabled'} onclick="openComboPopup(this)">▼</button>
               </div>
             </td>
             <td>
-              <div class="combo-wrap">
-                <input type="text" class="inp-candy" value="${escapeHtml(cur.candy)}" oninput="onCellInputChanged('${escapeHtml(key)}')">
-                <button type="button" class="combo-arrow" onclick="openComboPopup(this, 'candy')">▼</button>
-              </div>
+              <span class="cell-readonly">${formatCellVal(cur.candy)}</span>
             </td>
           </tr>
         `;
