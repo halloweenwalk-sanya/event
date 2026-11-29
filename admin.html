@@ -47,14 +47,15 @@
     .map-status-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
     .map-status-row a { color: #63b3ed; text-decoration: underline; font-weight: bold; }
 
-    .sub-panel { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-top: 12px; }
-    .route-preview-img { width: 100%; max-height: 260px; object-fit: contain; border-radius: 6px; border: 1px solid #4a5568; margin-bottom: 10px; display: none; background: #111827; }
+    .sub-box { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-top: 12px; }
+    .preview-img { width: 100%; max-height: 280px; object-fit: contain; border-radius: 6px; border: 1px solid #4a5568; background: #111827; margin-bottom: 10px; display: none; }
 
     .toast { background: #22543d; border: 1px solid #48bb78; color: #c6f6d5; padding: 12px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 14px; display: none; }
     .msg-error { color: #fc8181; font-size: 0.85rem; margin-top: 8px; }
-    .msg-info { color: #68d391; font-size: 0.83rem; margin-bottom: 10px; }
+    .msg-ok { color: #68d391; font-size: 0.84rem; margin-bottom: 10px; }
     .danger-zone { border: 1px solid #c53030; background: #1f2937; padding: 14px; border-radius: 8px; margin-top: 8px; }
     .note { font-size: 0.8rem; color: #a0aec0; margin-bottom: 10px; }
+    .hint { font-size: 0.75rem; color: #a0aec0; font-weight: normal; display: block; margin-top: 2px; }
 
     .mod-item { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
     .mod-hidden { opacity: 0.55; border-style: dashed; }
@@ -200,31 +201,31 @@
       </div>
     </div>
 
-    <!-- 3. イベント基本設定の編集（スプレッドシートを開かずに更新） -->
+    <!-- 3. イベント基本設定の編集（スプレッドシートを開かず必要項目のみ更新） -->
     <div class="card">
-      <h2>３．イベント基本設定</h2>
-      <div class="note">イベント名・開催日時・申込期限・PayPay送金URLを画面から直接更新できます。</div>
+      <h2>３．イベント基本設定の編集</h2>
+      <div class="note">スプレッドシートを直接開かずに、公開ページに表示される基本情報のみ更新できます。</div>
 
       <label for="cfgEventName">イベント名</label>
-      <input type="text" id="cfgEventName" placeholder="例：山谷ハロウィンウォーク2027">
+      <input type="text" id="cfgEventName" placeholder="例: 山谷ハロウィンウォーク2027">
 
       <label for="cfgEventDate">開催日時</label>
-      <input type="text" id="cfgEventDate" placeholder="例：2027年10月31日(日) 15:00〜17:00">
+      <input type="text" id="cfgEventDate" placeholder="例: 2027年10月31日(日) 13:00〜16:00">
 
-      <label for="cfgDeadline">申込・変更期限</label>
-      <input type="text" id="cfgDeadline" placeholder="例：2027/10/20 23:59">
+      <label for="cfgDeadline">申込・変更期限<span class="hint">例: 2027/10/20 23:59（空欄で期限なし）</span></label>
+      <input type="text" id="cfgDeadline" placeholder="例: 2027/10/20 23:59">
 
-      <label for="cfgPaypayUrl">PayPay送金URL</label>
+      <label for="cfgPaypayUrl">PayPay送金URL<span class="hint">https:// から始まる送金リンク（未設定時は空欄）</span></label>
       <input type="url" id="cfgPaypayUrl" placeholder="https://qr.paypay.ne.jp/...">
 
-      <button id="saveBasicCfgBtn" class="btn btn-green" onclick="saveBasicConfig()">基本設定を保存する</button>
+      <button id="saveBasicCfgBtn" class="btn btn-green" onclick="submitBasicConfig()">基本設定を保存する</button>
       <div id="basicCfgMsg" class="msg-error"></div>
     </div>
 
     <!-- 4. 参加者ステータス・地図管理 -->
     <div class="card">
       <h2>４．参加者ステータス・地図管理</h2>
-      <div class="note">参加者のステータス編集、お菓子スポット地図の作成、散策経路地図の画像更新が行えます。</div>
+      <div class="note">参加者のステータス編集、お菓子スポット地図の作成、散策経路地図の更新を行えます。</div>
 
       <a href="./participants.html" class="btn btn-blue">👥 参加者ステータスを編集する</a>
       <a href="./map.html" class="btn">🍬 お菓子スポット地図を作成・登録する</a>
@@ -241,13 +242,13 @@
         </div>
       </div>
 
-      <!-- 散策経路地図のアップロード更新 -->
-      <div class="sub-panel">
-        <label for="routeMapFileInput">🚶 散策経路地図の画像を更新（PNG / JPEG）</label>
-        <div class="note">画像を選択してアップロードすると、Googleドライブへ「散策地図YYYYMMDDhhmmss.png」として保存され、公開URLが自動更新されます。</div>
-        <input type="file" id="routeMapFileInput" accept="image/png,image/jpeg,image/webp" onchange="onRouteMapFileSelected(event)">
-        <img id="routeMapPreview" class="route-preview-img" alt="散策経路地図プレビュー">
-        <button id="uploadRouteMapBtn" class="btn btn-green" onclick="uploadRouteMapImage()" disabled>📤 散策経路地図をアップロードして更新</button>
+      <!-- 散策経路地図の画像アップロード＆更新 -->
+      <div class="sub-box">
+        <div style="font-weight:bold; font-size:0.9rem; color:#fbd38d; margin-bottom:6px;">🚶 散策経路地図の画像を更新</div>
+        <div class="note">PNG/JPG画像を選択すると、Googleドライブへ「散策地図YYYYMMDDhhmmss.png」として保存し、参加者ページの地図を自動更新します。</div>
+        <input type="file" id="routeMapFileInput" accept="image/png,image/jpeg,image/webp" onchange="onRouteMapFileSelected(this)">
+        <img id="routeMapPreview" class="preview-img" alt="選択中の散策経路地図プレビュー">
+        <button id="uploadRouteMapBtn" class="btn btn-sub" onclick="submitRouteMapUpload()" disabled>🚶 選択した画像をアップロードして更新</button>
         <div id="routeMapMsg" class="msg-error"></div>
       </div>
     </div>
@@ -273,44 +274,43 @@
           現在の「申込一覧」（<strong id="archRowCount">0</strong>件）および掲示板データをアーカイブ用スプレッドシートへ保存し、現役シートを空にして初期状態に戻します。
         </div>
 
-        <label for="archSheetNameInput">アーカイブ先のシート名</label>
-        <input type="text" id="archSheetNameInput" maxlength="60" placeholder="例：2027年_申込一覧">
-        <div class="note">※同じシート名がすでに存在する場合は、末尾に4文字の乱数（例：_a7k2）が自動で付与されます。</div>
+        <label for="archSheetNameInput">アーカイブ先のシート名<span class="hint">※同名のシートが既に存在する場合は末尾に4文字の乱数が自動付与されます</span></label>
+        <input type="text" id="archSheetNameInput" maxlength="80" placeholder="例: 2027年_申込一覧">
 
         <div id="archNotConfigured" style="color:#fc8181; font-size:0.82rem; margin-bottom:8px; display:none;">
-          ※configシートに「アーカイブ先スプレッドシートID」が未設定のため実行できません。
+          ※アーカイブ先スプレッドシートIDが未設定のため実行できません。
         </div>
-        <button id="archiveBtn" class="btn btn-danger" onclick="runArchiveAndReset()">指定したシート名でアーカイブして初期化する</button>
+        <button id="archiveBtn" class="btn btn-danger" onclick="runArchiveAndReset()">今年度分をアーカイブして初期化する</button>
       </div>
     </div>
 
-    <!-- 7. 管理者セキュリティ設定（メアド変更確認ID認証・パスワード変更） -->
+    <!-- 7. 管理者セキュリティ設定（パスワード変更＋メールアドレス変更確認コード認証） -->
     <div class="card">
       <h2>７．管理者セキュリティ設定</h2>
       <div id="dispAdminEmail" class="note"></div>
 
       <!-- メールアドレス変更 -->
       <button class="btn btn-sub" onclick="toggleEmailForm()">管理者メールアドレスを変更する</button>
-      <div id="emailChangeWrap" class="sub-panel" style="display:none; margin-bottom:12px;">
+      <div id="emailChangeWrap" class="sub-box" style="display:none; margin-bottom:12px;">
         <div id="emailChangeStep1">
-          <label for="newAdminEmailInput">新しい管理者メールアドレス</label>
-          <input type="email" id="newAdminEmailInput" placeholder="new-admin@gmail.com">
-          <div class="note">※新しいメールアドレス宛に「確認ID」と「6桁の確認コード」を送信します。</div>
-          <button id="reqEmailBtn" class="btn" onclick="requestChangeAdminEmail()">確認ID付きメールを送信する</button>
+          <label for="newAdminEmail">新しい管理者メールアドレス</label>
+          <input type="email" id="newAdminEmail" placeholder="new-admin@gmail.com">
+          <button id="reqEmailChangeBtn" class="btn" onclick="submitRequestEmailChange()">確認ID付きメールを送信する</button>
         </div>
+
         <div id="emailChangeStep2" style="display:none;">
-          <div id="emailChangeInfo" class="msg-info"></div>
-          <label for="emailVerifyCodeInput">メールに届いた6桁の確認コード</label>
-          <input type="tel" id="emailVerifyCodeInput" inputmode="numeric" maxlength="6" placeholder="123456">
-          <button id="verEmailBtn" class="btn btn-green" onclick="verifyChangeAdminEmail()">認証してメールアドレスを確定する</button>
-          <button class="btn btn-sub" onclick="resetEmailChangeForm()">入力をやり直す</button>
+          <div id="emailChangeInfo" class="msg-ok"></div>
+          <label for="emailChangeCode">メールに届いた6桁の確認コード</label>
+          <input type="tel" id="emailChangeCode" inputmode="numeric" maxlength="6" placeholder="123456">
+          <button id="verEmailChangeBtn" class="btn btn-green" onclick="submitVerifyEmailChange()">認証してメールアドレスを確定する</button>
+          <button class="btn btn-sub" onclick="resetEmailChangeForm()">メールアドレス入力に戻る</button>
         </div>
         <div id="emailChangeMsg" class="msg-error"></div>
       </div>
 
       <!-- パスワード変更 -->
       <button class="btn btn-sub" onclick="togglePassForm()">管理者パスワードを変更する</button>
-      <div id="passChangeWrap" class="sub-panel" style="display:none;">
+      <div id="passChangeWrap" class="sub-box" style="display:none;">
         <label>新しいパスワード（4文字以上）</label>
         <input type="password" id="newPass1" placeholder="新しいパスワード">
         <label>新しいパスワード（確認用）</label>
@@ -330,8 +330,8 @@
   const DEVICE_TOKEN_KEY = 'hw_sanya_admin_device_v1';
 
   let pendingLoginHash = '';
+  let pendingRouteMapBase64 = '';
   let pendingEmailRequestId = '';
-  let routeMapBase64 = '';
 
   function syncAdminSessionHash(hash) {
     if (hash) {
@@ -589,6 +589,12 @@
     document.getElementById('stDeadline').innerText =
       d.deadlineText ? `申込・変更期限：${d.deadlineText}（${d.isExpired ? '期限経過' : '期限内'}）` : '';
 
+    // 基本設定フォームへ現在値を反映
+    document.getElementById('cfgEventName').value = d.eventName || '';
+    document.getElementById('cfgEventDate').value = d.eventDate || '';
+    document.getElementById('cfgDeadline').value = d.deadlineText || '';
+    document.getElementById('cfgPaypayUrl').value = d.paypayUrl || '';
+
     // 受付ステータスチップ
     document.getElementById('stBtnPrep').className = 'status-chip' + (d.receptionStatus === '準備中' ? ' active' : '');
     document.getElementById('stBtnOpen').className = 'status-chip' + (d.receptionStatus === '受付中' ? ' active' : '');
@@ -607,12 +613,6 @@
     bBoard.innerText = d.isBoardPublished ? 'ON（公開中）' : 'OFF';
     bBoard.className = d.isBoardPublished ? 'badge-on' : 'badge-off';
 
-    // 基本設定フォームの初期値
-    document.getElementById('cfgEventName').value = d.eventName || '';
-    document.getElementById('cfgEventDate').value = d.eventDate || '';
-    document.getElementById('cfgDeadline').value = d.deadlineText || '';
-    document.getElementById('cfgPaypayUrl').value = d.paypayUrl || '';
-
     // マップURL登録状況
     const spotMapEl = document.getElementById('dashSpotMapStatus');
     const routeMapEl = document.getElementById('dashRouteMapStatus');
@@ -620,7 +620,7 @@
       ? `<a href="${escapeHtml(d.spotMapUrl)}" target="_blank" rel="noopener">登録済み（確認）</a>`
       : '<span style="color:#a0aec0;">未登録</span>';
     routeMapEl.innerHTML = d.mapUrl
-      ? `<a href="${escapeHtml(d.mapUrl)}" target="_blank" rel="noopener">設定済み（確認）</a>`
+      ? `<a href="${escapeHtml(d.mapUrl)}" target="_blank" rel="noopener">登録済み（確認）</a>`
       : '<span style="color:#a0aec0;">未設定</span>';
 
     document.getElementById('archRowCount').innerText = d.totalRows;
@@ -641,6 +641,245 @@
     }
 
     renderBoardModeration(d.board);
+  }
+
+  // ==========================================
+  // 基本設定4項目の更新
+  // ==========================================
+  async function submitBasicConfig() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
+    if (!hash) return;
+
+    const eventName = document.getElementById('cfgEventName').value.trim();
+    const eventDate = document.getElementById('cfgEventDate').value.trim();
+    const deadlineText = document.getElementById('cfgDeadline').value.trim();
+    const paypayUrl = document.getElementById('cfgPaypayUrl').value.trim();
+    const msg = document.getElementById('basicCfgMsg');
+    const btn = document.getElementById('saveBasicCfgBtn');
+
+    if (!eventName) { msg.innerText = 'イベント名を入力してください。'; return; }
+    if (!eventDate) { msg.innerText = '開催日時を入力してください。'; return; }
+    if (paypayUrl && !/^https?:\/\//i.test(paypayUrl)) {
+      msg.innerText = 'PayPay送金URLは https:// または http:// から入力してください。';
+      return;
+    }
+
+    if (!confirm('イベント基本設定（イベント名・開催日時・申込期限・PayPay送金URL）を更新しますか？')) return;
+
+    btn.disabled = true;
+    btn.innerText = '保存中...';
+    msg.innerText = '';
+
+    try {
+      const data = await postAdmin({
+        action: 'adminUpdateBasicConfig',
+        passwordHash: hash,
+        eventName: eventName,
+        eventDate: eventDate,
+        deadlineText: deadlineText,
+        paypayUrl: paypayUrl
+      });
+      if (!data.success) {
+        msg.innerText = data.message;
+        return;
+      }
+      renderDashboard(data.dashboard);
+      showToast(data.message);
+    } catch (e) {
+      msg.innerText = e.message;
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '基本設定を保存する';
+    }
+  }
+
+  // ==========================================
+  // 散策経路地図画像の選択＆アップロード更新
+  // ==========================================
+  function onRouteMapFileSelected(inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    const preview = document.getElementById('routeMapPreview');
+    const btn = document.getElementById('uploadRouteMapBtn');
+    const msg = document.getElementById('routeMapMsg');
+
+    pendingRouteMapBase64 = '';
+    preview.style.display = 'none';
+    btn.disabled = true;
+    msg.innerText = '';
+
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      msg.innerText = 'PNG / JPG などの画像ファイルを選択してください。';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const img = new Image();
+      img.onload = function() {
+        const MAX_SIDE = 1600;
+        let w = img.width;
+        let h = img.height;
+        if (w > MAX_SIDE || h > MAX_SIDE) {
+          const ratio = Math.min(MAX_SIDE / w, MAX_SIDE / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        pendingRouteMapBase64 = canvas.toDataURL('image/png');
+        preview.src = pendingRouteMapBase64;
+        preview.style.display = 'block';
+        btn.disabled = false;
+      };
+      img.onerror = function() {
+        msg.innerText = '画像の読み込みに失敗しました。別のファイルをお試しください。';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function submitRouteMapUpload() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
+    if (!hash || !pendingRouteMapBase64) return;
+
+    if (!confirm('選択した画像をGoogleドライブへ保存し、参加者ページの「散策経路地図」を更新しますか？')) return;
+
+    const btn = document.getElementById('uploadRouteMapBtn');
+    const msg = document.getElementById('routeMapMsg');
+    btn.disabled = true;
+    btn.innerText = 'ドライブへ保存中...';
+    msg.innerText = '';
+
+    try {
+      const data = await postAdmin({
+        action: 'adminUploadRouteMap',
+        passwordHash: hash,
+        imageBase64: pendingRouteMapBase64
+      });
+      if (!data.success) {
+        msg.innerText = data.message;
+        btn.disabled = false;
+        btn.innerText = '🚶 選択した画像をアップロードして更新';
+        return;
+      }
+
+      pendingRouteMapBase64 = '';
+      document.getElementById('routeMapFileInput').value = '';
+      document.getElementById('routeMapPreview').style.display = 'none';
+      btn.disabled = true;
+      btn.innerText = '🚶 選択した画像をアップロードして更新';
+      renderDashboard(data.dashboard);
+      showToast(data.message);
+    } catch (e) {
+      msg.innerText = e.message;
+      btn.disabled = false;
+      btn.innerText = '🚶 選択した画像をアップロードして更新';
+    }
+  }
+
+  // ==========================================
+  // 管理者メールアドレス変更（確認ID＋確認コード認証）
+  // ==========================================
+  function toggleEmailForm() {
+    const wrap = document.getElementById('emailChangeWrap');
+    wrap.style.display = (wrap.style.display === 'none') ? 'block' : 'none';
+  }
+
+  function resetEmailChangeForm() {
+    pendingEmailRequestId = '';
+    document.getElementById('emailChangeStep2').style.display = 'none';
+    document.getElementById('emailChangeStep1').style.display = 'block';
+    document.getElementById('emailChangeCode').value = '';
+    document.getElementById('emailChangeMsg').innerText = '';
+    document.getElementById('reqEmailChangeBtn').disabled = false;
+  }
+
+  async function submitRequestEmailChange() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
+    if (!hash) return;
+
+    const newEmail = document.getElementById('newAdminEmail').value.trim();
+    const msg = document.getElementById('emailChangeMsg');
+    const btn = document.getElementById('reqEmailChangeBtn');
+
+    if (!newEmail || !newEmail.includes('@')) {
+      msg.innerText = '有効な新しいメールアドレスを入力してください。';
+      return;
+    }
+
+    btn.disabled = true;
+    msg.innerText = '確認メールを送信中...';
+
+    try {
+      const data = await postAdmin({
+        action: 'adminRequestEmailChange',
+        passwordHash: hash,
+        newEmail: newEmail
+      });
+      if (!data.success) {
+        msg.innerText = data.message;
+        btn.disabled = false;
+        return;
+      }
+
+      pendingEmailRequestId = data.requestId || '';
+      msg.innerText = '';
+      document.getElementById('emailChangeInfo').innerText = data.message;
+      document.getElementById('emailChangeStep1').style.display = 'none';
+      document.getElementById('emailChangeStep2').style.display = 'block';
+    } catch (e) {
+      msg.innerText = e.message;
+      btn.disabled = false;
+    }
+  }
+
+  async function submitVerifyEmailChange() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
+    if (!hash) return;
+
+    const code = document.getElementById('emailChangeCode').value.trim();
+    const msg = document.getElementById('emailChangeMsg');
+    const btn = document.getElementById('verEmailChangeBtn');
+
+    if (code.length !== 6) {
+      msg.innerText = '6桁の確認コードを入力してください。';
+      return;
+    }
+
+    btn.disabled = true;
+    msg.innerText = '認証中...';
+
+    try {
+      const data = await postAdmin({
+        action: 'adminVerifyEmailChange',
+        passwordHash: hash,
+        requestId: pendingEmailRequestId,
+        code: code
+      });
+      if (!data.success) {
+        msg.innerText = data.message;
+        btn.disabled = false;
+        return;
+      }
+
+      pendingEmailRequestId = '';
+      document.getElementById('newAdminEmail').value = '';
+      document.getElementById('emailChangeCode').value = '';
+      resetEmailChangeForm();
+      document.getElementById('emailChangeWrap').style.display = 'none';
+      renderDashboard(data.dashboard);
+      showToast(data.message);
+    } catch (e) {
+      msg.innerText = e.message;
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function renderBoardModeration(board) {
@@ -685,7 +924,6 @@
     const box = document.getElementById('toastBox');
     box.innerText = '✅ ' + text;
     box.style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     setTimeout(() => { box.style.display = 'none'; }, 6000);
   }
 
@@ -729,20 +967,145 @@
     }
   }
 
-  // ==========================================
-  // イベント基本設定4項目の保存
-  // ==========================================
-  async function saveBasicConfig() {
+  async function submitAdminAnnouncement() {
     const hash = sessionStorage.getItem(SESSION_HASH_KEY);
     if (!hash) return;
 
-    const eventName = document.getElementById('cfgEventName').value.trim();
-    const eventDate = document.getElementById('cfgEventDate').value.trim();
-    const deadlineText = document.getElementById('cfgDeadline').value.trim();
-    const paypayUrl = document.getElementById('cfgPaypayUrl').value.trim();
-    const msg = document.getElementById('basicCfgMsg');
-    const btn = document.getElementById('saveBasicCfgBtn');
+    const title = document.getElementById('adminBoardTitle').value.trim();
+    const body = document.getElementById('adminBoardBody').value.trim();
+    if (!title || !body) {
+      alert('お知らせのタイトルと本文を入力してください。');
+      return;
+    }
 
-    msg.innerText = '';
-    if (!eventName) { msg.innerText = 'イベント名を入力してください。'; return; }
-    if (!eventDate) { msg.innerText
+    const btn = document.getElementById('adminPostBoardBtn');
+    btn.disabled = true;
+    btn.innerText = '投稿中...';
+
+    try {
+      const data = await postAdmin({
+        action: 'adminPostBoard',
+        passwordHash: hash,
+        title: title,
+        body: body
+      });
+      if (!data.success) {
+        alert(data.message);
+        return;
+      }
+      document.getElementById('adminBoardTitle').value = '';
+      document.getElementById('adminBoardBody').value = '';
+      renderDashboard(data.dashboard);
+      showToast(data.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '運営お知らせを投稿する';
+    }
+  }
+
+  async function toggleBoardPostVis(postId) {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
+    if (!hash) return;
+    if (!confirm('この投稿の表示／非表示を切り替えますか？')) return;
+
+    const data = await postAdmin({ action: 'adminToggleBoardPost', passwordHash: hash, postId: postId });
+    if (data.success) {
+      renderDashboard(data.dashboard);
+      showToast(data.message);
+    } else {
+      alert(data.message);
+    }
+  }
+
+  async function runArchiveAndReset() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
+    if (!hash) return;
+
+    const count = document.getElementById('archRowCount').innerText;
+    const sheetName = document.getElementById('archSheetNameInput').value.trim();
+    if (!sheetName) {
+      alert('アーカイブ先のシート名を入力してください。');
+      return;
+    }
+
+    if (!confirm(`【最終確認】\n現在の申込データ（${count}件）および掲示板データを「${sheetName}」としてアーカイブ保存し、現役シートを空にします。\n（※同名シートがある場合は末尾に4文字の乱数が自動付与されます）\n\n実行してよろしいですか？`)) {
+      return;
+    }
+
+    const btn = document.getElementById('archiveBtn');
+    btn.disabled = true;
+    btn.innerText = 'アーカイブ処理中...';
+
+    try {
+      const data = await postAdmin({
+        action: 'adminArchiveAndReset',
+        passwordHash: hash,
+        archiveSheetName: sheetName
+      });
+      if (data.success) {
+        document.getElementById('archSheetNameInput').value = '';
+        renderDashboard(data.dashboard);
+        showToast(data.message);
+        alert(data.message);
+      } else {
+        alert(data.message);
+        btn.disabled = false;
+      }
+    } finally {
+      btn.innerText = '今年度分をアーカイブして初期化する';
+    }
+  }
+
+  function togglePassForm() {
+    const wrap = document.getElementById('passChangeWrap');
+    wrap.style.display = (wrap.style.display === 'none') ? 'block' : 'none';
+  }
+
+  async function submitChangePassword() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
+    if (!hash) return;
+
+    const p1 = document.getElementById('newPass1').value.trim();
+    const p2 = document.getElementById('newPass2').value.trim();
+    const msg = document.getElementById('passChangeMsg');
+    const btn = document.getElementById('savePassBtn');
+
+    if (p1.length < 4) { msg.innerText = 'パスワードは4文字以上で入力してください。'; return; }
+    if (p1 !== p2) { msg.innerText = '確認用のパスワードが一致しません。'; return; }
+
+    btn.disabled = true;
+    msg.innerText = '変更中...';
+
+    try {
+      const newHash = await createAdminHash(p1);
+      const data = await postAdmin({
+        action: 'adminChangePassword',
+        passwordHash: hash,
+        newPasswordHash: newHash
+      });
+
+      if (!data.success) {
+        msg.innerText = data.message;
+        return;
+      }
+
+      syncAdminSessionHash(data.newPasswordHash);
+      document.getElementById('newPass1').value = '';
+      document.getElementById('newPass2').value = '';
+      document.getElementById('passChangeWrap').style.display = 'none';
+      msg.innerText = '';
+      showToast(data.message);
+    } catch (e) {
+      msg.innerText = e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function adminLogout() {
+    syncAdminSessionHash('');
+    location.reload();
+  }
+</script>
+</body>
+</html>
