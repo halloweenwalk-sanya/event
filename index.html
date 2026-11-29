@@ -3,276 +3,577 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-  <title>山谷ハロウィンウォーク</title>
+  <meta name="robots" content="noindex, nofollow">
+  <title>参加者ステータス編集 | 山谷ハロウィンウォーク</title>
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { background: #1a202c; color: #f7fafc; margin: 0; padding: 16px; line-height: 1.5; }
+    body { background: #1a202c; color: #f7fafc; margin: 0; padding: 10px; line-height: 1.4; padding-bottom: 64px; }
     .container { max-width: 480px; margin: 0 auto; }
-    .card { background: #2d3748; padding: 20px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
-    .logo-wrap { text-align: center; margin-bottom: 8px; }
-    .logo-img { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; }
-    h1 { margin: 0 0 4px; color: #ff9800; font-size: 1.3rem; text-align: center; }
-    .sub-title { text-align: center; font-size: 0.85rem; color: #cbd5e0; margin-bottom: 6px; }
-    .deadline-badge { text-align: center; font-size: 0.8rem; color: #fbd38d; background: #1f2937; padding: 6px 10px; border-radius: 6px; margin-bottom: 16px; }
-    h2 { margin: 0 0 14px; color: #fbd38d; font-size: 1.1rem; border-bottom: 1px solid #4a5568; padding-bottom: 8px; }
-    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; color: #e2e8f0; }
-    .hint { font-size: 0.78rem; color: #a0aec0; font-weight: normal; display: block; margin-top: 2px; }
-    input, select, textarea { width: 100%; padding: 11px 12px; margin-bottom: 14px; border-radius: 8px; border: 1px solid #4a5568; background: #1f2937; color: #fff; font-size: 0.95rem; }
-    textarea { resize: vertical; min-height: 76px; }
-    .addr-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
-    .addr-row input { margin-bottom: 0; text-align: center; }
-    .fixed-field { background: #1f2937; border: 1px solid #4a5568; padding: 11px 12px; border-radius: 8px; margin-bottom: 14px; color: #cbd5e0; font-size: 0.95rem; }
-    .btn { width: 100%; padding: 13px; background: #ff7a00; color: #fff; border: none; border-radius: 8px; font-size: 0.98rem; font-weight: bold; cursor: pointer; display: block; text-align: center; text-decoration: none; }
-    .btn:disabled { background: #718096; cursor: not-allowed; }
-    .btn-sub { background: #4a5568; font-size: 0.9rem; padding: 11px; }
-    .btn-line { background: #06C755; margin-top: 10px; }
-    .btn-paypay { background: #FF0033; margin-top: 12px; }
-    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
-    .msg-error { color: #fc8181; font-size: 0.85rem; margin-top: 10px; }
-    .msg-ok { color: #68d391; font-size: 0.85rem; margin-top: 8px; }
-    .closed-box { background: #1f2937; border: 1px solid #fc8181; color: #feb2b2; padding: 14px; border-radius: 8px; text-align: center; font-size: 0.9rem; }
-    .prep-box { background: #1f2937; border: 1px solid #63b3ed; color: #bee3f8; padding: 16px; border-radius: 8px; text-align: center; font-size: 0.92rem; }
+    .card { background: #2d3748; padding: 14px 10px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.84rem; background: #1f2937; padding: 9px 10px; border-radius: 8px; }
+    .back-link { color: #fbd38d; text-decoration: none; border: 1px solid #718096; border-radius: 6px; padding: 4px 9px; font-size: 0.78rem; font-weight: bold; }
 
-    .welcome-box { background: #22543d; border: 1px solid #48bb78; padding: 16px; border-radius: 10px; margin-bottom: 16px; }
-    .welcome-box h3 { margin: 0 0 8px; color: #9ae6b4; font-size: 1rem; }
-    .url-box { background: #1a202c; padding: 10px; border-radius: 6px; font-size: 0.8rem; word-break: break-all; color: #fbd38d; margin: 8px 0; }
-
-    /* 最上部：運営からのお知らせ（掲示板未公開でも常時表示・3件表示スクロール対応） */
-    .top-notice-box { background: #2b2118; border: 1.5px solid #ff9800; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
-    .top-notice-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: bold; color: #ff9800; font-size: 0.92rem; }
-    .top-notice-scroll { max-height: 255px; overflow-y: auto; padding-right: 4px; }
-    .top-notice-item { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
-    .top-notice-item:last-child { margin-bottom: 0; }
-
-    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.85rem; background: #1f2937; padding: 10px 12px; border-radius: 8px; }
-    .btn-small { background: none; border: 1px solid #718096; color: #cbd5e0; border-radius: 6px; padding: 4px 10px; font-size: 0.8rem; cursor: pointer; }
-    .menu-item { background: #374151; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
-    .menu-title { padding: 14px; font-weight: bold; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #4a5568; font-size: 0.95rem; }
-    .menu-content { padding: 14px; display: none; font-size: 0.92rem; background: #2d3748; border-top: 1px solid #4a5568; }
-    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .stat-card { background: #1f2937; padding: 10px; border-radius: 8px; text-align: center; }
-    .stat-num { font-size: 1.3rem; font-weight: bold; color: #ff9800; }
-    .highlight-card { background: #1f2937; border: 1px solid #ff9800; padding: 12px; border-radius: 8px; margin-bottom: 8px; }
-
-    /* マップ2種 画面内直接表示カード */
-    .map-subcard { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-    .map-subcard:last-child { margin-bottom: 0; }
-    .map-subcard-title { font-weight: bold; font-size: 0.94rem; margin-bottom: 8px; color: #fbd38d; display: flex; justify-content: space-between; align-items: center; }
-    .map-tap-hint { font-size: 0.72rem; color: #a0aec0; font-weight: normal; }
-    .map-preview-img { width: 100%; height: auto; border-radius: 6px; border: 1px solid #4a5568; display: block; cursor: zoom-in; background: #111827; }
-    .map-embed-frame { width: 100%; height: 340px; border: 1px solid #4a5568; border-radius: 6px; background: #111827; display: block; }
-    .map-fallback-note { font-size: 0.78rem; color: #a0aec0; margin-top: 8px; text-align: center; }
-
-    /* 同一画面内 拡大モーダル（別画面へ遷移せず拡大確認） */
-    .map-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      background: rgba(15, 23, 42, 0.95);
-      display: none;
-      flex-direction: column;
-      padding: 12px;
-    }
-    .map-modal.show { display: flex; }
-    .map-modal-bar {
+    h1 { margin: 0 0 4px; color: #ff9800; font-size: 1.15rem; text-align: center; }
+    .sub-title { text-align: center; font-size: 0.78rem; color: #cbd5e0; margin-bottom: 10px; }
+    h2.sec-title {
+      margin: 0 0 10px;
+      color: #fbd38d;
+      font-size: 0.96rem;
+      border-bottom: 1px solid #4a5568;
+      padding-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .batch-candy-box {
+      background: #1f2937;
+      border: 1px solid #4a5568;
+      border-radius: 10px;
+      padding: 11px 12px;
       margin-bottom: 10px;
+    }
+    .batch-candy-info {
+      font-size: 0.78rem;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .batch-candy-formula {
       color: #fbd38d;
       font-weight: bold;
-      font-size: 0.92rem;
+      display: block;
+      margin-top: 2px;
+      font-size: 0.74rem;
     }
-    .map-modal-body {
-      flex: 1;
+    .btn-batch-calc {
+      width: 100%;
+      padding: 10px 12px;
+      background: #2b6cb0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-batch-calc:disabled {
+      background: #718096;
+      cursor: not-allowed;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #4a5568;
+    }
+    .list-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .list-title {
+      color: #fbd38d;
+      font-size: 0.96rem;
+      font-weight: bold;
+    }
+    .list-count {
+      font-size: 0.8rem;
+      color: #ff9800;
+      font-weight: bold;
+    }
+
+    label { display: block; font-size: 0.82rem; font-weight: bold; margin-bottom: 4px; color: #cbd5e0; }
+    .search-input, .auth-input {
+      width: 100%;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+      border-radius: 8px;
+      border: 1px solid #4a5568;
+      background: #1f2937;
+      color: #fff;
+      font-size: 0.9rem;
+    }
+    .note { font-size: 0.74rem; color: #a0aec0; margin-bottom: 8px; }
+
+    .btn { width: 100%; padding: 12px; background: #ff7a00; color: #fff; border: none; border-radius: 8px; font-size: 0.94rem; font-weight: bold; cursor: pointer; display: block; text-align: center; text-decoration: none; margin-bottom: 8px; }
+    .btn:last-child { margin-bottom: 0; }
+    .btn:disabled { background: #718096; cursor: not-allowed; }
+
+    .btn-edit-single {
+      background: #ff7a00;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-edit-single.saving-mode {
+      background: #2f855a;
+    }
+    .btn-edit-single:disabled {
+      background: #718096;
+      cursor: not-allowed;
+    }
+    .btn-cancel-mini {
+      background: none;
+      border: 1px solid #718096;
+      color: #cbd5e0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 10px; }
+    .filter-chip { padding: 7px 2px; border-radius: 8px; border: 1px solid #4a5568; background: #1f2937; color: #cbd5e0; font-size: 0.76rem; font-weight: bold; cursor: pointer; text-align: center; }
+    .filter-chip.active { background: #ff7a00; color: #fff; border-color: #ff9800; }
+
+    .sheet-wrap {
+      width: 100%;
+      max-height: 62vh;
       overflow: auto;
       -webkit-overflow-scrolling: touch;
+      border: 1px solid #4a5568;
+      border-radius: 8px;
+      background: #1f2937;
+    }
+
+    table.sheet-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.75rem;
+    }
+
+    col.c-no    { width: 24px; }
+    col.c-addr  { width: 62px; }
+    col.c-type  { width: 54px; }
+    col.c-spot  { width: 42px; }
+    col.c-group { width: 42px; }
+    col.c-candy { width: 38px; }
+
+    table.sheet-table thead th {
+      background: #111827;
+      color: #fbd38d;
+      font-weight: bold;
+      text-align: center;
+      padding: 6px 1px;
+      line-height: 1.15;
+      font-size: 0.62rem;
+      border-bottom: 1px solid #4a5568;
+      border-right: 1px solid #374151;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      cursor: pointer;
+      user-select: none;
+      word-break: keep-all;
+    }
+
+    table.sheet-table thead th:hover {
+      background: #1e293b;
+    }
+
+    table.sheet-table thead th:last-child {
+      border-right: none;
+    }
+
+    .sort-ind {
+      display: inline-block;
+      margin-left: 1px;
+      font-size: 0.58rem;
+      color: #ff9800;
+    }
+
+    table.sheet-table tbody td {
+      padding: 6px 1px;
+      color: #f7fafc;
+      border-bottom: 1px solid #374151;
+      border-right: 1px solid #374151;
+      vertical-align: middle;
+      background: #1f2937;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    table.sheet-table tbody td:last-child {
+      border-right: none;
+    }
+
+    table.sheet-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.sheet-table tbody tr:nth-child(even) td {
+      background: #232d3d;
+    }
+
+    table.sheet-table th.col-no,
+    table.sheet-table td.col-no {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      color: #9ca3af;
+      font-weight: bold;
+      padding-left: 1px;
+      padding-right: 1px;
+    }
+
+    table.sheet-table thead th.col-no {
+      background: #111827;
+      color: #fbd38d;
+      z-index: 4;
+    }
+
+    table.sheet-table th.col-addr,
+    table.sheet-table td.col-addr {
+      position: sticky;
+      left: 24px;
+      z-index: 2;
+      font-weight: bold;
+      color: #fbd38d;
+      border-right: 1px solid #4a5568;
+      text-align: left;
+      padding-left: 4px;
+      padding-right: 2px;
+    }
+
+    table.sheet-table thead th.col-addr {
+      background: #111827;
+      z-index: 4;
+      text-align: center;
+    }
+
+    table.sheet-table.editing-active tbody td {
+      padding: 3px 1px;
+      background: #252f40;
+      overflow: visible;
+    }
+
+    table.sheet-table.editing-active tbody tr.row-modified td {
+      background: #2f261b;
+    }
+
+    .cell-input, .cell-select {
+      width: 100%;
+      padding: 5px 1px;
+      border-radius: 4px;
+      border: 1px solid #64748b;
+      background: #111827;
+      color: #fff;
+      font-size: 0.7rem;
+      margin: 0;
+    }
+
+    .cell-input:focus, .cell-select:focus {
+      outline: none;
+      border-color: #ff9800;
+      background: #1a202c;
+    }
+
+    .combo-wrap {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      background: #111827;
+      border: 1px solid #64748b;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .combo-wrap:focus-within {
+      border-color: #ff9800;
+    }
+    .combo-wrap.is-locked {
+      background: #1a202c;
+      border-color: #374151;
+      opacity: 0.65;
+    }
+    .combo-wrap input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 5px 0 5px 1px;
+      font-size: 0.7rem;
+      margin: 0;
+      text-align: center;
+    }
+    .combo-wrap input:disabled {
+      color: #9ca3af;
+      cursor: not-allowed;
+    }
+    .combo-wrap input:focus {
+      outline: none;
+    }
+    .combo-arrow {
+      background: #1e293b;
+      border: none;
+      border-left: 1px solid #475569;
+      color: #fbd38d;
+      padding: 0 2px;
+      font-size: 0.54rem;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
-    .map-modal-body img {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain;
-      border-radius: 6px;
+    .combo-arrow:disabled {
+      color: #64748b;
+      cursor: not-allowed;
+    }
+    .combo-arrow:not(:disabled):active {
+      background: #ff7a00;
+      color: #fff;
     }
 
-    /* スレッド掲示板スタイル */
-    .pin-card { background: #2b2118; border: 1px solid #ff9800; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
-    .thread-card { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
-    .post-meta { font-size: 0.78rem; color: #fbd38d; font-weight: bold; margin-bottom: 2px; }
-    .post-time { font-size: 0.72rem; color: #a0aec0; margin-bottom: 6px; }
-    .post-title { font-weight: bold; color: #fff; font-size: 0.96rem; margin-bottom: 4px; }
-    .post-body { font-size: 0.88rem; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; }
-    .reply-list { margin-top: 10px; padding-left: 10px; border-left: 2px solid #4a5568; }
-    .reply-item { background: #2d3748; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; }
-    .reply-box { margin-top: 8px; display: none; }
+    .cell-readonly {
+      display: inline-block;
+      width: 100%;
+      padding: 5px 2px;
+      border-radius: 4px;
+      background: #1a202c;
+      border: 1px dashed #374151;
+      color: #cbd5e0;
+      font-size: 0.7rem;
+      text-align: center;
+    }
+
+    .combo-popup {
+      position: fixed;
+      z-index: 9999;
+      background: #1e293b;
+      border: 1.5px solid #ff9800;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+      min-width: 76px;
+      max-height: 240px;
+      overflow-y: auto;
+      display: none;
+    }
+    .combo-popup.show {
+      display: block;
+    }
+    .combo-option {
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      color: #f7fafc;
+      border-bottom: 1px solid #334155;
+      cursor: pointer;
+      font-weight: bold;
+      text-align: center;
+    }
+    .combo-option:last-child {
+      border-bottom: none;
+    }
+    .combo-option:hover, .combo-option:active {
+      background: #ff7a00;
+      color: #fff;
+    }
+
+    .type-badge {
+      display: inline-block;
+      padding: 2px 3px;
+      border-radius: 4px;
+      font-size: 0.64rem;
+      font-weight: bold;
+    }
+    .type-both { background: #7c2d12; color: #fed7aa; }
+    .type-walk { background: #14532d; color: #bbf7d0; }
+    .type-spot { background: #1e3a8a; color: #bfdbfe; }
+    .type-absent { background: #7f1d1d; color: #fecaca; }
+
+    .val-muted { color: #9ca3af; font-size: 0.68rem; }
+
+    .req-candy-banner {
+      background: #1f2937;
+      border: 1.5px solid #ff9800;
+      border-radius: 8px;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .req-candy-label {
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      font-weight: bold;
+    }
+    .req-candy-sub {
+      font-size: 0.7rem;
+      color: #a0aec0;
+      display: block;
+      font-weight: normal;
+    }
+    .req-candy-val {
+      font-size: 1.15rem;
+      font-weight: bold;
+      color: #ff9800;
+      white-space: nowrap;
+    }
+
+    .summary-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #4a5568;
+      border-radius: 8px;
+      background: #1f2937;
+    }
+    table.summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    table.summary-table th {
+      background: #111827;
+      color: #fbd38d;
+      font-weight: bold;
+      text-align: left;
+      padding: 7px 6px;
+      border-bottom: 1px solid #4a5568;
+    }
+    table.summary-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid #374151;
+      color: #f7fafc;
+    }
+    table.summary-table tr:last-child td {
+      border-bottom: none;
+    }
+    .diff-ok { color: #68d391; font-weight: bold; }
+    .diff-short { color: #fc8181; font-weight: bold; }
+
+    .toast { background: #22543d; border: 1px solid #48bb78; color: #c6f6d5; padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 12px; display: none; }
+    .msg-error { color: #fc8181; font-size: 0.85rem; margin-top: 8px; }
   </style>
 </head>
 <body>
 
-<!-- 地図 画面内拡大モーダル -->
-<div id="mapModal" class="map-modal" onclick="if(event.target.id==='mapModal') closeMapModal()">
-  <div class="map-modal-bar">
-    <span id="mapModalTitle">地図の拡大表示</span>
-    <button type="button" class="btn-small" onclick="closeMapModal()">✕ 閉じる</button>
-  </div>
-  <div class="map-modal-body">
-    <img id="mapModalImg" src="" alt="拡大地図">
-  </div>
-</div>
+<div id="comboPopup" class="combo-popup"></div>
 
 <div class="container">
-  <div id="loadingSection" class="card" style="text-align:center; padding:40px 20px;">
-    <div class="logo-wrap"><img src="icon.png" class="logo-img" onerror="this.style.display='none'"></div>
-    <div>読み込み中...</div>
+  <div class="header-bar">
+    <span style="color:#fbd38d; font-weight:bold;">👥 参加者ステータス編集</span>
+    <a href="./admin.html" class="back-link">← 管理画面へ戻る</a>
   </div>
 
-  <!-- 未ログイン画面 -->
-  <div id="authSection" style="display:none;">
-    <div class="card">
-      <div class="logo-wrap"><img src="icon.png" class="logo-img" onerror="this.style.display='none'"></div>
-      <h1 id="dispEventName">山谷ハロウィンウォーク</h1>
-      <div id="dispEventDate" class="sub-title"></div>
-      <div id="dispDeadline" class="deadline-badge" style="display:none;"></div>
+  <div id="toastBox" class="toast"></div>
 
-      <h2>新規参加申込（お名前不要）</h2>
-      <div id="regPrepBox" class="prep-box" style="display:none;">
-        🎃 ただいま次回開催の準備中です。<br>
-        参加募集の開始まで今しばらくお待ちください。
-      </div>
-
-      <div id="regClosedBox" class="closed-box" style="display:none;">
-        参加申込の受付は終了しました。<br>
-        <span style="font-size:0.8rem; color:#cbd5e0;">※すでに登録済みの方は、下のフォームからマイページを開けます。</span>
-      </div>
-
-      <div id="regFormWrap">
-        <label>番地（半角数字）<span class="hint">例：6001番地1 は「6001」と「1」／枝番がない場合は右側を空欄</span></label>
-        <div class="addr-row">
-          <input type="text" id="regAddr1" inputmode="numeric" maxlength="5" placeholder="6001">
-          <span>ー</span>
-          <input type="text" id="regAddr2" inputmode="numeric" maxlength="4" placeholder="任意">
-        </div>
-
-        <label>ニックネーム（任意・掲示板の表示名）<span class="hint">例：タナカ、たなか家 など（未入力なら番地のみ表示）</span></label>
-        <input type="text" id="regNickname" maxlength="20" placeholder="例: タナカ">
-
-        <label>参加する子どもの人数</label>
-        <select id="regChildren">
-          <option value="1">1人</option>
-          <option value="2">2人</option>
-          <option value="3">3人</option>
-          <option value="4">4人</option>
-          <option value="5">5人</option>
-          <option value="6">6人</option>
-          <option value="7">7人</option>
-          <option value="8">8人</option>
-          <option value="9">9人</option>
-        </select>
-
-        <label>参加区分</label>
-        <select id="regType">
-          <option value="両方（散策＋スポット協力）">両方（散策＋スポット協力）</option>
-          <option value="散策のみ">散策のみ（お菓子をもらいに行く）</option>
-          <option value="スポットのみ">スポットのみ（自宅でお菓子を配る）</option>
-        </select>
-
-        <label>携帯番号の下4桁（機種変更・別スマホ確認用）<span class="hint">※暗号化して保存するため、番号自体は記録されません</span></label>
-        <input type="tel" id="regPhone4" inputmode="numeric" maxlength="4" placeholder="例: 5678">
-
-        <button id="regBtn" class="btn" onclick="submitRegister()">この内容で参加登録する</button>
-        <div id="regMsg" class="msg-error"></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>すでに登録済みの方（別スマホ・URL紛失時）</h2>
-      <label>登録した番地（枝番がない場合は右側を空欄）</label>
-      <div class="addr-row">
-        <input type="text" id="recAddr1" inputmode="numeric" maxlength="5" placeholder="6001">
-        <span>ー</span>
-        <input type="text" id="recAddr2" inputmode="numeric" maxlength="4" placeholder="任意">
-      </div>
-
-      <label>登録時の携帯番号の下4桁</label>
-      <input type="tel" id="recPhone4" inputmode="numeric" maxlength="4" placeholder="5678">
-
-      <button id="recBtn" class="btn btn-sub" onclick="submitRecover()">マイページを呼び出す</button>
-      <div id="recMsg" class="msg-error"></div>
-    </div>
+  <div id="authCard" class="card" style="display:none;">
+    <h1>管理者認証</h1>
+    <div class="sub-title">参加者ステータスの閲覧・編集には管理者パスワードが必要です</div>
+    <label for="adminPassInput">管理者パスワード</label>
+    <input type="password" id="adminPassInput" class="auth-input" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter') unlockWithPassword()">
+    <button id="unlockBtn" class="btn" onclick="unlockWithPassword()">認証して一覧を開く</button>
+    <div id="authMsg" class="msg-error"></div>
   </div>
 
-  <!-- マイページ画面 -->
-  <div id="menuSection" style="display:none;">
-    <div id="welcomeBox" class="welcome-box" style="display:none;">
-      <h3>🎉 参加登録が完了しました！</h3>
-      <div style="font-size:0.85rem;">
-        このスマホには自動記憶されました。家族のスマホでも共有したい場合は、下のボタンからLINE（Keepメモや家族トーク）に専用URLを送っておくと便利です。
+  <div id="mainSection" style="display:none;">
+    <div class="card">
+      <h1 id="pageEventName">参加者ステータス編集</h1>
+      <div class="sub-title">受付期間にかかわらず参加者のステータスを編集できます（グループA〜N対応）</div>
+
+      <!-- 準備お菓子数 一括自動計算・更新ボタン -->
+      <div class="batch-candy-box">
+        <div class="batch-candy-info">
+          現在のスポット数：<strong id="batchSpotCount" style="color:#ff9800;">0</strong> ヶ所
+          <span class="batch-candy-formula">計算式：子どもの人数 × スポット数 ＋ 2（スポットのみ・欠席は 0 ／ 個別編集不可）</span>
+        </div>
+        <button type="button" id="batchCalcBtn" class="btn-batch-calc" onclick="runBatchCalcCandy()">
+          🧮 お菓子数を一括計算して更新（子×スポット+2）
+        </button>
       </div>
-      <div id="myUrlText" class="url-box"></div>
-      <button class="btn btn-sub" onclick="copyMyUrl()">専用URLをコピーする</button>
-      <a id="lineShareBtn" href="#" class="btn btn-line">LINEに専用URLを保存・共有する</a>
-      <div id="copyMsg" class="msg-ok"></div>
+
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 番地・グループで検索（例: 6004 / A〜N）" oninput="onSearchOrFilterChange()">
+
+      <div class="filter-row">
+        <button type="button" class="filter-chip active" id="fltAll" onclick="setFilter('all')">すべて</button>
+        <button type="button" class="filter-chip" id="fltUndecided" onclick="setFilter('undecided')">未定あり</button>
+        <button type="button" class="filter-chip" id="fltSpot" onclick="setFilter('spot')">スポット</button>
+        <button type="button" class="filter-chip" id="fltAbsent" onclick="setFilter('absent')">欠席</button>
+      </div>
+
+      <div class="list-header">
+        <div class="list-header-left">
+          <span class="list-title">登録世帯一覧</span>
+          <span class="list-count" id="countLabel">0/0件</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:5px;">
+          <button type="button" id="cancelEditBtn" class="btn-cancel-mini" style="display:none;" onclick="cancelBulkEdit()">中止</button>
+          <button type="button" id="toggleEditBtn" class="btn-edit-single" onclick="handleSingleEditButton()">編集</button>
+        </div>
+      </div>
+
+      <div class="note" id="sheetHintNote">※見出しをタップすると並び替えできます。右上の「編集」で編集モードに入れます。</div>
+
+      <div class="sheet-wrap">
+        <table class="sheet-table" id="participantsTable">
+          <colgroup>
+            <col class="c-no">
+            <col class="c-addr">
+            <col class="c-type">
+            <col class="c-spot">
+            <col class="c-group">
+            <col class="c-candy">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="col-no" onclick="toggleSort('no')">No<span class="sort-ind" id="sort_no">▲</span></th>
+              <th class="col-addr" onclick="toggleSort('address')">番地<span class="sort-ind" id="sort_address"></span></th>
+              <th onclick="toggleSort('type')">参加<br>形態<span class="sort-ind" id="sort_type"></span></th>
+              <th onclick="toggleSort('candySpot')">お菓子<br>スポット<span class="sort-ind" id="sort_candySpot"></span></th>
+              <th onclick="toggleSort('group')">所属<br>グループ<span class="sort-ind" id="sort_group"></span></th>
+              <th onclick="toggleSort('candy')">準備<br>お菓子数<span class="sort-ind" id="sort_candy"></span></th>
+            </tr>
+          </thead>
+          <tbody id="participantsTbody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="card">
-      <div class="header-bar">
-        <span>番地：<strong id="userAddr" style="color:#fbd38d; font-size:1rem;"></strong></span>
-        <div>
-          <button class="btn-small" onclick="copyMyUrl()">URLコピー</button>
-          <button class="btn-small" onclick="logout()">切替</button>
+      <h2 class="sec-title">
+        <span>🍬 所属グループ毎の総準備お菓子数</span>
+      </h2>
+
+      <div class="req-candy-banner">
+        <div class="req-candy-label">
+          1スポットの必要お菓子数
+          <span class="req-candy-sub">※子どもの総数（<span id="reqChildrenCount">0</span>人）＝1スポットで準備すべき総お菓子数</span>
         </div>
+        <div class="req-candy-val"><span id="reqCandyPerSpot">0</span> 個</div>
       </div>
 
-      <div class="logo-wrap"><img src="icon.png" class="logo-img" style="width:56px;height:56px;" onerror="this.style.display='none'"></div>
-      <h1 id="menuEventName" style="margin-bottom:16px;">マイページ</h1>
-
-      <!-- 最上部：運営からのお知らせ（掲示板未公開でも常時表示・3件表示スクロール対応） -->
-      <div id="topAnnouncementsSection" class="top-notice-box" style="display:none;">
-        <div class="top-notice-header">
-          <span>📢 運営からのお知らせ</span>
-          <span id="topAnnouncementsCount" style="font-size:0.76rem; color:#fbd38d;"></span>
-        </div>
-        <div id="topAnnouncementsList" class="top-notice-scroll"></div>
-      </div>
-
-      <div class="menu-item">
-        <div class="menu-title" onclick="toggleMenu(1)">１．全体の申込状況 <span>▼</span></div>
-        <div id="menu1" class="menu-content" style="display:block;"></div>
-      </div>
-
-      <div class="menu-item">
-        <div class="menu-title" onclick="toggleMenu(2)">２．あなたの申込内容 <span>▼</span></div>
-        <div id="menu2" class="menu-content"></div>
-      </div>
-
-      <div class="menu-item">
-        <div class="menu-title" onclick="toggleMenu(3)">３．グループ・準備お菓子数 <span>▼</span></div>
-        <div id="menu3" class="menu-content"></div>
-      </div>
-
-      <div class="menu-item">
-        <div class="menu-title" onclick="toggleMenu(4)">４．マップの確認 <span>▼</span></div>
-        <div id="menu4" class="menu-content"></div>
-      </div>
-
-      <div class="menu-item">
-        <div class="menu-title" onclick="toggleMenu(5, true)">５．当日のお知らせ・連絡掲示板 <span>▼</span></div>
-        <div id="menu5" class="menu-content"></div>
-      </div>
-
-      <div class="menu-item">
-        <div class="menu-title" onclick="toggleMenu(6)">６．協力金について <span>▼</span></div>
-        <div id="menu6" class="menu-content"></div>
-      </div>
-
-      <div class="menu-item">
-        <div class="menu-title" onclick="toggleMenu(7)">７．参加者LINEグループ（任意） <span>▼</span></div>
-        <div id="menu7" class="menu-content"></div>
+      <div class="summary-table-wrap">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>所属グループ</th>
+              <th>世帯数</th>
+              <th>総準備お菓子数</th>
+              <th>必要数との差</th>
+            </tr>
+          </thead>
+          <tbody id="groupSummaryTbody"></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -280,50 +581,48 @@
 
 <script>
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_f8vuCGQwmsg8N9CcItGBMe1YVWSkhCP5ubdoK8CM4xGxx8yk3RAgIJDBGNu4vI4C/exec';
+  const ADMIN_HASH_SALT = 'hw_sanya_admin_salt_2027';
 
-  const STORAGE_TOKEN_KEY = 'hw_sanya_token_v1';
-  const HASH_SALT = 'hw_sanya_secure_salt_2027';
-  let currentPersonalUrl = '';
-  let currentUserData = null;
-  let currentConfigData = null;
-  let boardLoadedOnce = false;
+  // グループ範囲：A〜N（14枠）
+  const GROUP_OPTIONS = ['未定', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'];
+
+  let cachedHash = '';
+  let allParticipants = [];
+  let summaryData = { households: 0, children: 0, totalSpots: 0 };
+  let currentFilter = 'all';
+  let isEditMode = false;
+  let draftEdits = {};
+
+  let sortState = { key: 'no', dir: 'asc' };
+  let activeComboInput = null;
 
   window.onload = async function() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const urlToken = urlParams.get('k');
-    const savedToken = localStorage.getItem(STORAGE_TOKEN_KEY);
-    const activeToken = urlToken || savedToken;
-
-    if (activeToken) {
-      const ok = await loginWithToken(activeToken);
-      if (ok) {
-        if (urlToken) window.history.replaceState({}, document.title, window.location.pathname);
-        return;
+    document.addEventListener('click', function(e) {
+      const popup = document.getElementById('comboPopup');
+      if (popup.classList.contains('show') && !popup.contains(e.target) && !e.target.classList.contains('combo-arrow')) {
+        closeComboPopup();
       }
+    });
+
+    const saved =
+      sessionStorage.getItem('hw_admin_hash') ||
+      sessionStorage.getItem('hw_sanya_admin_hash_v1') ||
+      '';
+
+    if (/^[a-f0-9]{64}$/i.test(saved)) {
+      cachedHash = saved.toLowerCase();
+      const ok = await fetchParticipants();
+      if (ok) return;
     }
 
-    await loadPublicConfig();
-    showSection('authSection');
+    document.getElementById('authCard').style.display = 'block';
   };
 
-  async function createRecoveryHash(addr, phone4) {
-    const raw = `${addr}:${phone4}:${HASH_SALT}`;
+  async function createAdminHash(pass) {
+    const raw = `${String(pass).trim()}:${ADMIN_HASH_SALT}`;
     const msgUint8 = new TextEncoder().encode(raw);
     const hashBuffer = await crypto.subtle.digest('SHA-256', msgUint8);
     return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  function toHalfNum(str) {
-    return String(str || '').replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0)).replace(/[^0-9]/g, '');
-  }
-
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
   }
 
   async function postGas(payload) {
@@ -336,686 +635,734 @@
     try {
       return JSON.parse(text);
     } catch (e) {
-      throw new Error('GAS通信エラー: ' + text.replace(/<[^>]*>/g, '').slice(0, 80));
+      throw new Error('通信エラー: ' + text.replace(/<[^>]*>/g, '').slice(0, 80));
     }
   }
 
-  async function loadPublicConfig() {
-    try {
-      const data = await postGas({ action: 'getConfig' });
-      if (data.success && data.config) {
-        const cfg = data.config;
-        document.getElementById('dispEventName').innerText = cfg.eventName;
-        document.getElementById('dispEventDate').innerText = cfg.eventDate;
+  async function unlockWithPassword() {
+    const pass = document.getElementById('adminPassInput').value.trim();
+    const msg = document.getElementById('authMsg');
+    const btn = document.getElementById('unlockBtn');
 
-        if (cfg.isPreparing) {
-          document.getElementById('regFormWrap').style.display = 'none';
-          document.getElementById('regPrepBox').style.display = 'block';
-        } else if (cfg.isClosed) {
-          document.getElementById('regFormWrap').style.display = 'none';
-          document.getElementById('regClosedBox').style.display = 'block';
-          if (cfg.deadlineText) {
-            const badge = document.getElementById('dispDeadline');
-            badge.style.display = 'block';
-            badge.innerText = `申込受付終了（締切：${cfg.deadlineText}）`;
-          }
-        } else if (cfg.deadlineText) {
-          const badge = document.getElementById('dispDeadline');
-          badge.style.display = 'block';
-          badge.innerText = `申込・内容変更の期限：${cfg.deadlineText} まで`;
-        }
-      }
-    } catch (e) {
-      document.getElementById('dispEventDate').innerHTML = '<span style="color:#fc8181;">⚠️ ' + escapeHtml(e.message) + '</span>';
+    if (!pass) {
+      msg.innerText = 'パスワードを入力してください。';
+      return;
     }
-  }
 
-  async function submitRegister() {
-    const a1 = toHalfNum(document.getElementById('regAddr1').value);
-    const a2 = toHalfNum(document.getElementById('regAddr2').value);
-    const nickname = document.getElementById('regNickname').value.trim();
-    const children = document.getElementById('regChildren').value;
-    const type = document.getElementById('regType').value;
-    const phone4 = toHalfNum(document.getElementById('regPhone4').value);
-    const msg = document.getElementById('regMsg');
-    const btn = document.getElementById('regBtn');
-
-    if (!a1) { msg.innerText = '番地を入力してください（例: 6001）'; return; }
-    if (phone4.length !== 4) { msg.innerText = '携帯番号の下4桁（半角数字4桁）を入力してください'; return; }
-
-    const address = a2 ? `${a1}-${a2}` : a1;
     btn.disabled = true;
-    msg.innerText = '登録処理中...';
+    msg.innerText = '認証中...';
 
     try {
-      const recoveryHash = await createRecoveryHash(address, phone4);
-      const data = await postGas({
-        action: 'register',
-        address: address,
-        nickname: nickname,
-        children: children,
-        type: type,
-        recoveryHash: recoveryHash
-      });
-
-      if (!data.success) {
-        msg.innerText = data.message;
+      cachedHash = await createAdminHash(pass);
+      const ok = await fetchParticipants();
+      if (!ok) {
+        cachedHash = '';
         btn.disabled = false;
         return;
       }
-
-      localStorage.setItem(STORAGE_TOKEN_KEY, data.user.token);
-      renderMyPage(data, true);
+      sessionStorage.setItem('hw_admin_hash', cachedHash);
+      sessionStorage.setItem('hw_sanya_admin_hash_v1', cachedHash);
     } catch (e) {
-      msg.innerText = e.message || '通信エラーが発生しました。電波の良い場所で再度お試しください。';
+      msg.innerText = e.message;
       btn.disabled = false;
     }
   }
 
-  async function submitRecover() {
-    const a1 = toHalfNum(document.getElementById('recAddr1').value);
-    const a2 = toHalfNum(document.getElementById('recAddr2').value);
-    const phone4 = toHalfNum(document.getElementById('recPhone4').value);
-    const msg = document.getElementById('recMsg');
-    const btn = document.getElementById('recBtn');
-
-    if (!a1 || phone4.length !== 4) {
-      msg.innerText = '番地と携帯番号の下4桁を入力してください';
-      return;
-    }
-
-    const address = a2 ? `${a1}-${a2}` : a1;
-    btn.disabled = true;
-    msg.innerText = '照合中...';
-
-    try {
-      const recoveryHash = await createRecoveryHash(address, phone4);
-      const data = await postGas({
-        action: 'recoverByHash',
-        address: address,
-        recoveryHash: recoveryHash
-      });
-
-      if (!data.success) {
-        msg.innerText = data.message;
-        btn.disabled = false;
-        return;
-      }
-
-      localStorage.setItem(STORAGE_TOKEN_KEY, data.user.token);
-      renderMyPage(data, false);
-    } catch (e) {
-      msg.innerText = e.message || '通信エラーが発生しました';
-      btn.disabled = false;
-    }
+  function normalizeCandyText(rawVal) {
+    if (rawVal === null || rawVal === undefined) return '未定';
+    const str = String(rawVal)
+      .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .trim();
+    return str === '' ? '未定' : str;
   }
 
-  async function loginWithToken(token) {
-    try {
-      const data = await postGas({ action: 'authByToken', token: token });
-      if (data.success) {
-        localStorage.setItem(STORAGE_TOKEN_KEY, data.user.token);
-        renderMyPage(data, false);
-        return true;
-      }
-    } catch (e) {}
-    localStorage.removeItem(STORAGE_TOKEN_KEY);
-    return false;
+  function parseCandyNumber(rawVal) {
+    if (typeof rawVal === 'number' && isFinite(rawVal) && rawVal >= 0) {
+      return Math.floor(rawVal);
+    }
+    const str = normalizeCandyText(rawVal);
+    if (!str || str === '未定' || str === '対象外') return null;
+    const m = str.match(/-?\d+/);
+    if (!m) return null;
+    const n = parseInt(m[0], 10);
+    return (!isNaN(n) && n >= 0) ? n : null;
   }
 
-  function renderTopAnnouncements(announcements) {
-    const sec = document.getElementById('topAnnouncementsSection');
-    const listEl = document.getElementById('topAnnouncementsList');
-    const countEl = document.getElementById('topAnnouncementsCount');
-
-    if (!Array.isArray(announcements) || announcements.length === 0) {
-      sec.style.display = 'none';
-      listEl.innerHTML = '';
-      return;
-    }
-
-    sec.style.display = 'block';
-    countEl.innerText = announcements.length > 3
-      ? `全${announcements.length}件（スクロール可）`
-      : `全${announcements.length}件`;
-
-    listEl.innerHTML = announcements.map(a => `
-      <div class="top-notice-item">
-        <div class="post-time">${escapeHtml(a.createdAt)}</div>
-        <div class="post-title">${escapeHtml(a.title)}</div>
-        <div class="post-body">${escapeHtml(a.body)}</div>
-      </div>
-    `).join('');
+  function normalizeParticipantRow(p) {
+    const rawCandy = (p.candy !== undefined)
+      ? p.candy
+      : (p.candyCount !== undefined ? p.candyCount : p.prepCandy);
+    return Object.assign({}, p, {
+      address: String(p.address || '').trim(),
+      type: String(p.type || '').trim(),
+      candySpot: String(p.candySpot || '未定').trim() || '未定',
+      group: String(p.group || '未定').trim() || '未定',
+      candy: normalizeCandyText(rawCandy)
+    });
   }
 
-  // ==========================================
-  // 地図 画面内直接表示＆同一画面拡大モーダル
-  // ==========================================
-  function extractDriveFileId(url) {
-    const clean = String(url || '').trim();
-    const m = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
-    return (m && m[1]) ? m[1] : '';
+  async function fetchParticipants() {
+    const data = await postGas({ action: 'adminGetParticipants', passwordHash: cachedHash });
+    if (!data || !data.success) {
+      document.getElementById('authMsg').innerText = (data && data.message) || '認証に失敗しました。';
+      return false;
+    }
+
+    document.getElementById('authCard').style.display = 'none';
+    document.getElementById('mainSection').style.display = 'block';
+    if (data.eventName) {
+      document.getElementById('pageEventName').innerText = data.eventName + ' ステータス編集';
+    }
+    allParticipants = Array.isArray(data.participants)
+      ? data.participants.map(normalizeParticipantRow)
+      : [];
+    if (data.summary) summaryData = data.summary;
+    renderAll();
+    return true;
   }
 
-  function onInlineMapImgError(imgEl) {
-    const step = Number(imgEl.getAttribute('data-step') || '0');
-    const fileId = imgEl.getAttribute('data-fid') || '';
-    if (!fileId) return;
-
-    if (step === 0) {
-      imgEl.setAttribute('data-step', '1');
-      imgEl.src = 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(fileId);
-    } else if (step === 1) {
-      imgEl.setAttribute('data-step', '2');
-      imgEl.src = 'https://drive.google.com/uc?export=view&id=' + encodeURIComponent(fileId);
-    } else {
-      imgEl.style.display = 'none';
-      const fallback = imgEl.nextElementSibling;
-      if (fallback) fallback.style.display = 'block';
-    }
+  function renderAll() {
+    document.getElementById('batchSpotCount').innerText = Number(summaryData.totalSpots) || 0;
+    renderParticipants();
+    renderGroupSummary();
   }
 
-  function openMapModal(imgEl, title) {
-    const modal = document.getElementById('mapModal');
-    document.getElementById('mapModalTitle').innerText = title || '地図の拡大表示';
-    document.getElementById('mapModalImg').src = imgEl.currentSrc || imgEl.src;
-    modal.classList.add('show');
-  }
-
-  function closeMapModal() {
-    document.getElementById('mapModal').classList.remove('show');
-  }
-
-  function buildMapSubCardHtml(title, url) {
-    const cleanUrl = String(url || '').trim();
-    if (!cleanUrl) return '';
-
-    const driveId = extractDriveFileId(cleanUrl);
-    if (driveId) {
-      const primarySrc = 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(driveId) + '&sz=w1600';
-      return `
-        <div class="map-subcard">
-          <div class="map-subcard-title">
-            <span>${escapeHtml(title)}</span>
-            <span class="map-tap-hint">タップで拡大</span>
-          </div>
-          <img
-            src="${primarySrc}"
-            data-fid="${escapeHtml(driveId)}"
-            data-step="0"
-            alt="${escapeHtml(title)}"
-            class="map-preview-img"
-            onclick="openMapModal(this, '${escapeHtml(title)}')"
-            onerror="onInlineMapImgError(this)">
-          <div class="map-fallback-note" style="display:none;">
-            画像を読み込めませんでした。管理者へドライブ共有設定をご確認ください。
-          </div>
-        </div>
-      `;
-    }
-
-    // GoogleマイマップURLの場合も別画面ではなくiframeで画面内に直接表示
-    const myMapMatch = cleanUrl.match(/maps\/d\/(?:u\/\d+\/)?(?:edit|viewer|embed)\?([^#]+)/);
-    if (myMapMatch) {
-      const embedUrl = 'https://www.google.com/maps/d/embed?' + myMapMatch[1];
-      return `
-        <div class="map-subcard">
-          <div class="map-subcard-title"><span>${escapeHtml(title)}</span></div>
-          <iframe src="${escapeHtml(embedUrl)}" class="map-embed-frame" loading="lazy"></iframe>
-        </div>
-      `;
-    }
-
-    // 直接画像URLの場合も画面内に直接表示
-    return `
-      <div class="map-subcard">
-        <div class="map-subcard-title">
-          <span>${escapeHtml(title)}</span>
-          <span class="map-tap-hint">タップで拡大</span>
-        </div>
-        <img
-          src="${escapeHtml(cleanUrl)}"
-          alt="${escapeHtml(title)}"
-          class="map-preview-img"
-          onclick="openMapModal(this, '${escapeHtml(title)}')">
-      </div>
-    `;
-  }
-
-  function renderMyPage(data, isFirstRegister) {
-    currentPersonalUrl = data.user.personalUrl;
-    currentUserData = data.user;
-    currentConfigData = data.config;
-
-    document.getElementById('userAddr').innerText = data.user.address;
-    document.getElementById('menuEventName').innerText = data.config.eventName;
-
-    if (isFirstRegister) {
-      document.getElementById('welcomeBox').style.display = 'block';
-      document.getElementById('myUrlText').innerText = currentPersonalUrl;
-      const shareText = `【${data.config.eventName}】\nマイページ専用URLです。グループ確認や当日連絡に使います。\n${currentPersonalUrl}`;
-      document.getElementById('lineShareBtn').href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText);
-    } else {
-      document.getElementById('welcomeBox').style.display = 'none';
-    }
-
-    // 最上部：運営からのお知らせ（3件表示・スクロール対応）
-    renderTopAnnouncements(data.announcements || []);
-
-    // 1. 全体の申込状況
-    const absentNote = (data.summary.absent > 0) ? ` / 欠席 ${data.summary.absent}` : '';
-    document.getElementById('menu1').innerHTML = `
-      <div class="stat-grid">
-        <div class="stat-card"><div class="stat-num">${data.summary.households}</div><div>参加世帯数</div></div>
-        <div class="stat-card"><div class="stat-num">${data.summary.children}</div><div>子ども総数</div></div>
-      </div>
-      <div>・スポット協力数：<strong>${data.summary.totalSpots} ヶ所</strong>（目標 7〜12ヶ所）</div>
-      <div style="font-size:0.82rem; color:#cbd5e0; margin-top:4px;">内訳：両方 ${data.summary.both} / スポットのみ ${data.summary.spot} / 散策のみ ${data.summary.walk}${absentNote}</div>
-    `;
-
-    // 2. あなたの申込内容
-    renderMenu2View();
-
-    // 3. グループ・準備お菓子数
-    if (data.config.isGroupPublished) {
-      let groupCardsHtml = '';
-      if (String(data.user.type).includes('欠席')) {
-        groupCardsHtml = `<div style="color:#fc8181;">参加区分が「欠席」のため、グループ割り当てはありません。</div>`;
-      } else {
-        if (data.user.candySpot && data.user.candySpot !== '対象外') {
-          groupCardsHtml += `
-            <div class="highlight-card">
-              <div style="font-size:0.82rem; color:#cbd5e0;">お菓子スポット（提供スポットのグループ）</div>
-              <div style="font-size:1.3rem; font-weight:bold; color:#ff9800;">${escapeHtml(data.user.candySpot)}</div>
-            </div>
-          `;
-        }
-        if (data.user.group && data.user.group !== '対象外') {
-          groupCardsHtml += `
-            <div class="highlight-card">
-              <div style="font-size:0.82rem; color:#cbd5e0;">所属グループ（お菓子をもらうグループ）</div>
-              <div style="font-size:1.3rem; font-weight:bold; color:#68d391;">${escapeHtml(data.user.group)}</div>
-            </div>
-          `;
-        }
-        groupCardsHtml += `
-          <div class="highlight-card">
-            <div style="font-size:0.82rem; color:#cbd5e0;">準備するお菓子の数</div>
-            <div style="font-size:1.3rem; font-weight:bold; color:#fbd38d;">${escapeHtml(data.user.candy)} 個</div>
-          </div>
-        `;
-      }
-      document.getElementById('menu3').innerHTML = groupCardsHtml;
-    } else {
-      document.getElementById('menu3').innerHTML = `<div style="color:#fbd38d;">※参加締切後にグループと準備するお菓子の数を計算して公開します。</div>`;
-    }
-
-    // 4. マップの確認（散策経路の地図・お菓子スポットの地図を画面内に直接表示）
-    const routeUrl = String(data.config.mapUrl || '').trim();
-    const spotUrl = String(data.config.spotMapUrl || '').trim();
-    if (data.config.isMapPublished && (routeUrl || spotUrl)) {
-      const routeCard = buildMapSubCardHtml('🚶 散策経路の地図', routeUrl);
-      const spotCard = buildMapSubCardHtml('🍬 お菓子スポットの地図', spotUrl);
-      document.getElementById('menu4').innerHTML = routeCard + spotCard;
-    } else {
-      document.getElementById('menu4').innerHTML = `<div style="color:#fbd38d;">※スポット確定後にマップを公開します。</div>`;
-    }
-
-    // 5. 当日のお知らせ・連絡掲示板
-    if (!data.config.isBoardPublished) {
-      document.getElementById('menu5').innerHTML = `<div style="color:#fbd38d;">※イベント開催直前〜当日に公開します。</div>`;
-    } else if (!boardLoadedOnce) {
-      document.getElementById('menu5').innerHTML = `<div style="color:#cbd5e0;">読み込み中...</div>`;
-    }
-
-    // 6. 協力金について（LINEの上）
-    let paypayBtnHtml = '';
-    if (data.config.paypayUrl && data.config.paypayUrl.startsWith('http')) {
-      paypayBtnHtml = `<a href="${escapeHtml(data.config.paypayUrl)}" target="_blank" class="btn btn-paypay">PayPayで協力金を送金する</a>`;
-    }
-    document.getElementById('menu6').innerHTML = `
-      <div>${escapeHtml(data.config.paypayInfo)}</div>
-      ${paypayBtnHtml}
-    `;
-
-    // 7. 参加者LINEグループ（一番下）
-    document.getElementById('menu7').innerHTML = `
-      <div style="margin-bottom:10px; font-size:0.85rem;">当日の雨天連絡や写真共有用の任意グループです（参加自由）。</div>
-      <a href="${escapeHtml(data.config.lineUrl)}" target="_blank" class="btn btn-line">LINEグループを開く</a>
-    `;
-
-    showSection('menuSection');
-  }
-
-  function renderMenu2View() {
-    const u = currentUserData;
-    const cfg = currentConfigData;
-    const nickDisp = u.nickname ? escapeHtml(u.nickname) : '<span style="color:#a0aec0;">未設定（番地のみで表示）</span>';
-    const typeStyle = String(u.type).includes('欠席') ? 'color:#fc8181;' : '';
-
-    let editControlHtml = '';
-    if (cfg.canEdit) {
-      const deadlineNote = cfg.deadlineText ? `<div style="font-size:0.78rem; color:#fbd38d; margin-top:6px;">変更期限：${cfg.deadlineText} まで</div>` : '';
-      editControlHtml = `
-        <button class="btn btn-sub" style="margin-top:12px;" onclick="openEditForm(false)">登録内容を変更する</button>
-        ${deadlineNote}
-      `;
-    } else {
-      editControlHtml = `
-        <div style="font-size:0.8rem; color:#a0aec0; margin-top:10px;">※参加区分・人数の変更受付は終了しています。</div>
-        <button class="btn btn-sub" style="margin-top:8px;" onclick="openEditForm(true)">ニックネームのみ変更する</button>
-      `;
-    }
-
-    document.getElementById('menu2').innerHTML = `
-      <div>・登録番地：<strong>${escapeHtml(u.address)}</strong></div>
-      <div>・ニックネーム：<strong>${nickDisp}</strong></div>
-      <div>・子どもの人数：<strong>${u.children} 人</strong></div>
-      <div>・参加区分：<strong style="${typeStyle}">${escapeHtml(u.type)}</strong></div>
-      ${editControlHtml}
-    `;
-  }
-
-  function openEditForm(nicknameOnly) {
-    const u = currentUserData;
-
-    if (nicknameOnly) {
-      document.getElementById('menu2').innerHTML = `
-        <label>ニックネーム（任意・掲示板の表示名）</label>
-        <input type="text" id="editNickname" maxlength="20" value="${escapeHtml(u.nickname)}" placeholder="例: タナカ">
-        <div class="btn-row">
-          <button id="saveEditBtn" class="btn" onclick="submitUpdate(true)">ニックネームを保存</button>
-          <button class="btn btn-sub" onclick="renderMenu2View()">キャンセル</button>
-        </div>
-        <div id="editMsg" class="msg-error"></div>
-      `;
-      return;
-    }
-
-    const isAbsentInit = String(u.type).includes('欠席');
-    const typeOptions = [
-      '両方（散策＋スポット協力）',
-      '散策のみ',
-      'スポットのみ',
-      '欠席'
-    ].map(t => `<option value="${t}" ${u.type === t ? 'selected' : ''}>${t}</option>`).join('');
-
-    const childOptions = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => {
-      const disabledAttr = (!isAbsentInit && n === 0) ? 'disabled' : '';
-      const selectedAttr = (Number(u.children) === n) ? 'selected' : '';
-      return `<option value="${n}" ${disabledAttr} ${selectedAttr}>${n}人</option>`;
-    }).join('');
-
-    document.getElementById('menu2').innerHTML = `
-      <label>番地<span class="hint">※番地は変更できません</span></label>
-      <div class="fixed-field"><strong>${escapeHtml(u.address)}</strong></div>
-
-      <label>ニックネーム（任意・掲示板の表示名）</label>
-      <input type="text" id="editNickname" maxlength="20" value="${escapeHtml(u.nickname)}" placeholder="例: タナカ">
-
-      <label>参加区分</label>
-      <select id="editType" onchange="onEditTypeChange()">${typeOptions}</select>
-
-      <label>参加する子どもの人数<span class="hint">※「欠席」の場合は自動で0人になります</span></label>
-      <select id="editChildren" ${isAbsentInit ? 'disabled' : ''}>${childOptions}</select>
-
-      <div class="btn-row">
-        <button id="saveEditBtn" class="btn" onclick="submitUpdate(false)">変更を保存する</button>
-        <button class="btn btn-sub" onclick="renderMenu2View()">キャンセル</button>
-      </div>
-      <div id="editMsg" class="msg-error"></div>
-    `;
-  }
-
-  function onEditTypeChange() {
-    const typeVal = document.getElementById('editType').value;
-    const childSel = document.getElementById('editChildren');
-    const zeroOpt = childSel.querySelector('option[value="0"]');
-
-    if (typeVal.includes('欠席')) {
-      if (zeroOpt) zeroOpt.disabled = false;
-      childSel.value = '0';
-      childSel.disabled = true;
-    } else {
-      if (zeroOpt) zeroOpt.disabled = true;
-      childSel.disabled = false;
-      if (childSel.value === '0') childSel.value = '1';
-    }
-  }
-
-  async function submitUpdate(nicknameOnly) {
-    const nickname = document.getElementById('editNickname').value.trim();
-    const msg = document.getElementById('editMsg');
-    const btn = document.getElementById('saveEditBtn');
-
-    const payload = {
-      action: 'update',
-      token: currentUserData.token,
-      nicknameOnly: nicknameOnly,
-      nickname: nickname
+  function getEditPermissions(typeStr) {
+    const t = String(typeStr || '');
+    const isAbsent = t.includes('欠席');
+    const isWalkOnly = !isAbsent && t.includes('散策のみ');
+    const isSpotLinked = !isAbsent && !isWalkOnly;
+    return {
+      isAbsent: isAbsent,
+      isWalkOnly: isWalkOnly,
+      isSpotLinked: isSpotLinked,
+      canEditSpot: isSpotLinked,
+      canEditGroup: isWalkOnly
     };
+  }
 
-    if (!nicknameOnly) {
-      const type = document.getElementById('editType').value;
-      const children = type.includes('欠席') ? 0 : document.getElementById('editChildren').value;
-      payload.type = type;
-      payload.children = children;
+  async function runBatchCalcCandy() {
+    const spots = Number(summaryData.totalSpots) || 0;
+    if (!confirm(`全世帯の準備お菓子数を「子どもの人数 × ${spots}（スポット数）＋ 2」で一括更新しますか？\n（※スポットのみ・欠席世帯は「0」になります）`)) {
+      return;
     }
 
+    const btn = document.getElementById('batchCalcBtn');
     btn.disabled = true;
-    msg.innerText = '更新中...';
+    const origText = btn.textContent;
+    btn.textContent = '一括計算・更新中...';
 
     try {
-      const data = await postGas(payload);
-      if (!data.success) {
-        msg.innerText = data.message;
-        btn.disabled = false;
-        return;
-      }
-
-      renderMyPage(data, false);
-      document.getElementById('menu2').style.display = 'block';
-      alert('登録内容を更新しました！');
-    } catch (e) {
-      msg.innerText = e.message || '更新中にエラーが発生しました';
-      btn.disabled = false;
-    }
-  }
-
-  // ==========================================
-  // 掲示板機能（メニュー5）
-  // ==========================================
-  async function loadBoardData() {
-    if (!currentConfigData || !currentConfigData.isBoardPublished) return;
-    const box = document.getElementById('menu5');
-    box.innerHTML = `<div style="color:#cbd5e0;">読み込み中...</div>`;
-
-    try {
-      const data = await postGas({ action: 'getBoard', token: currentUserData.token });
-      if (!data.success) {
-        box.innerHTML = `<div class="msg-error">${escapeHtml(data.message)}</div>`;
-        return;
-      }
-      boardLoadedOnce = true;
-      renderBoardView(data.board);
-    } catch (e) {
-      box.innerHTML = `<div class="msg-error">${escapeHtml(e.message)}</div>`;
-    }
-  }
-
-  function renderBoardView(board) {
-    const box = document.getElementById('menu5');
-
-    renderTopAnnouncements(board.announcements || []);
-
-    let annHtml = '';
-    if (board.announcements && board.announcements.length > 0) {
-      annHtml += `<div style="font-weight:bold; color:#ff9800; margin-bottom:6px; font-size:0.9rem;">📢 運営からのお知らせ</div>`;
-      board.announcements.forEach(a => {
-        annHtml += `
-          <div class="pin-card">
-            <div class="post-meta">${escapeHtml(a.displayName)}</div>
-            <div class="post-time">${escapeHtml(a.createdAt)}</div>
-            <div class="post-title">${escapeHtml(a.title)}</div>
-            <div class="post-body">${escapeHtml(a.body)}</div>
-          </div>
-        `;
+      const data = await postGas({
+        action: 'adminBatchCalcCandy',
+        passwordHash: cachedHash
       });
-    }
 
-    let threadsHtml = `<div style="font-weight:bold; color:#fbd38d; margin:12px 0 8px; font-size:0.9rem;">💬 参加者・スポット連絡スレッド</div>`;
-    if (!board.threads || board.threads.length === 0) {
-      threadsHtml += `<div style="color:#a0aec0; font-size:0.85rem; margin-bottom:12px;">まだスレッドはありません。最初の投稿をしてみましょう！</div>`;
+      if (!data || !data.success) {
+        alert((data && data.message) || '一括更新に失敗しました。');
+        return;
+      }
+
+      isEditMode = false;
+      draftEdits = {};
+      updateEditButtonUI();
+
+      if (Array.isArray(data.participants)) {
+        allParticipants = data.participants.map(normalizeParticipantRow);
+      }
+      if (data.summary) {
+        summaryData = data.summary;
+      }
+      renderAll();
+      showToast(data.message + (data.calcDetail ? `（${data.calcDetail}）` : ''));
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
+  function toggleSort(key) {
+    closeComboPopup();
+    if (isEditMode) {
+      syncDraftInputsToMemory();
+    }
+    if (sortState.key === key) {
+      sortState.dir = (sortState.dir === 'asc') ? 'desc' : 'asc';
     } else {
-      board.threads.forEach(t => {
-        let repliesHtml = '';
-        if (t.replies && t.replies.length > 0) {
-          repliesHtml += `<div class="reply-list">`;
-          t.replies.forEach(r => {
-            repliesHtml += `
-              <div class="reply-item">
-                <div class="post-meta">${escapeHtml(r.displayName)}</div>
-                <div class="post-time">${escapeHtml(r.createdAt)}</div>
-                <div class="post-body">${escapeHtml(r.body)}</div>
-              </div>
-            `;
-          });
-          repliesHtml += `</div>`;
-        }
-
-        threadsHtml += `
-          <div class="thread-card">
-            <div class="post-meta">${escapeHtml(t.displayName)}</div>
-            <div class="post-time">${escapeHtml(t.createdAt)}</div>
-            <div class="post-title">${escapeHtml(t.title)}</div>
-            <div class="post-body">${escapeHtml(t.body)}</div>
-            ${repliesHtml}
-            <div style="margin-top:8px;">
-              <button class="btn-small" onclick="toggleReplyBox('${escapeHtml(t.id)}')">💬 返信する</button>
-            </div>
-            <div id="replyBox_${escapeHtml(t.id)}" class="reply-box">
-              <textarea id="replyText_${escapeHtml(t.id)}" maxlength="500" placeholder="返信内容を入力..."></textarea>
-              <button class="btn btn-sub" onclick="submitBoardReply('${escapeHtml(t.id)}')">返信を送信する</button>
-            </div>
-          </div>
-        `;
-      });
+      sortState.key = key;
+      sortState.dir = 'asc';
     }
-
-    box.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <button class="btn-small" onclick="toggleNewThreadForm()">＋ 新しいスレッドを立てる</button>
-        <button class="btn-small" onclick="loadBoardData()">🔄 最新に更新</button>
-      </div>
-
-      <div id="newThreadForm" style="display:none; background:#1f2937; padding:12px; border-radius:8px; margin-bottom:14px; border:1px solid #4a5568;">
-        <label>スレッドのタイトル（40文字以内）</label>
-        <input type="text" id="newThreadTitle" maxlength="40" placeholder="例：Aグループお菓子残り状況／雨天時の連絡">
-        <label>本文（500文字以内）</label>
-        <textarea id="newThreadBody" maxlength="500" placeholder="内容を入力してください"></textarea>
-        <div class="btn-row">
-          <button id="postThreadBtn" class="btn" onclick="submitNewThread()">投稿する</button>
-          <button class="btn btn-sub" onclick="toggleNewThreadForm()">閉じる</button>
-        </div>
-      </div>
-
-      ${annHtml}
-      ${threadsHtml}
-    `;
+    updateSortIndicators();
+    renderParticipants();
   }
 
-  function toggleNewThreadForm() {
-    const el = document.getElementById('newThreadForm');
-    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  function updateSortIndicators() {
+    const keys = ['no', 'address', 'type', 'candySpot', 'group', 'candy'];
+    keys.forEach(k => {
+      const el = document.getElementById('sort_' + k);
+      if (!el) return;
+      if (sortState.key === k) {
+        el.textContent = sortState.dir === 'asc' ? '▲' : '▼';
+      } else {
+        el.textContent = '';
+      }
+    });
   }
 
-  function toggleReplyBox(threadId) {
-    const el = document.getElementById('replyBox_' + threadId);
-    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+  function compareAddressNatural(a, b) {
+    const pa = String(a || '').split('-').map(n => parseInt(n, 10));
+    const pb = String(b || '').split('-').map(n => parseInt(n, 10));
+    const mainA = isNaN(pa[0]) ? 0 : pa[0];
+    const mainB = isNaN(pb[0]) ? 0 : pb[0];
+    if (mainA !== mainB) return mainA - mainB;
+    const subA = isNaN(pa[1]) ? -1 : pa[1];
+    const subB = isNaN(pb[1]) ? -1 : pb[1];
+    return subA - subB;
   }
 
-  async function submitNewThread() {
-    const title = document.getElementById('newThreadTitle').value.trim();
-    const body = document.getElementById('newThreadBody').value.trim();
-    const btn = document.getElementById('postThreadBtn');
+  function compareCandyValue(a, b) {
+    const na = parseCandyNumber(a);
+    const nb = parseCandyNumber(b);
+    if (na !== null && nb !== null) return na - nb;
+    if (na !== null && nb === null) return -1;
+    if (na === null && nb !== null) return 1;
+    return String(a || '').localeCompare(String(b || ''), 'ja');
+  }
 
-    if (!title || !body) {
-      alert('タイトルと本文を入力してください。');
+  function sortItems(items) {
+    const dirMul = sortState.dir === 'asc' ? 1 : -1;
+    const key = sortState.key;
+
+    return items.slice().sort((itemA, itemB) => {
+      const a = itemA.cur;
+      const b = itemB.cur;
+      let cmp = 0;
+
+      if (key === 'no') {
+        cmp = (itemA.orig.rowNumber || 0) - (itemB.orig.rowNumber || 0);
+      } else if (key === 'address') {
+        cmp = compareAddressNatural(a.address, b.address);
+      } else if (key === 'candy') {
+        cmp = compareCandyValue(a.candy, b.candy);
+      } else {
+        cmp = String(a[key] || '').localeCompare(String(b[key] || ''), 'ja');
+      }
+
+      if (cmp === 0) {
+        cmp = (itemA.orig.rowNumber || 0) - (itemB.orig.rowNumber || 0);
+      }
+      return cmp * dirMul;
+    });
+  }
+
+  function onSearchOrFilterChange() {
+    closeComboPopup();
+    if (isEditMode) {
+      syncDraftInputsToMemory();
+    }
+    renderParticipants();
+  }
+
+  function setFilter(mode) {
+    closeComboPopup();
+    if (isEditMode) {
+      syncDraftInputsToMemory();
+    }
+    currentFilter = mode;
+    document.getElementById('fltAll').classList.toggle('active', mode === 'all');
+    document.getElementById('fltUndecided').classList.toggle('active', mode === 'undecided');
+    document.getElementById('fltSpot').classList.toggle('active', mode === 'spot');
+    document.getElementById('fltAbsent').classList.toggle('active', mode === 'absent');
+    renderParticipants();
+  }
+
+  function getItemKey(p) {
+    return p.token || ('row_' + p.rowNumber);
+  }
+
+  function openComboPopup(arrowBtn) {
+    if (arrowBtn.disabled) return;
+    const popup = document.getElementById('comboPopup');
+    const wrap = arrowBtn.closest('.combo-wrap');
+    const input = wrap ? wrap.querySelector('input') : null;
+    if (!input || input.disabled) return;
+
+    if (popup.classList.contains('show') && activeComboInput === input) {
+      closeComboPopup();
       return;
     }
 
-    btn.disabled = true;
-    btn.innerText = '投稿中...';
-    try {
-      const data = await postGas({
-        action: 'postBoard',
-        token: currentUserData.token,
-        title: title,
-        body: body
+    activeComboInput = input;
+    popup.innerHTML = GROUP_OPTIONS.map(opt =>
+      `<div class="combo-option" onclick="selectComboOption('${escapeHtml(opt)}')">${escapeHtml(opt)}</div>`
+    ).join('');
+
+    const rect = wrap.getBoundingClientRect();
+    popup.style.minWidth = Math.max(rect.width, 72) + 'px';
+    popup.style.left = Math.min(rect.left, window.innerWidth - 90) + 'px';
+
+    const spaceBelow = window.innerHeight - rect.bottom;
+    if (spaceBelow < 180 && rect.top > 180) {
+      popup.style.top = 'auto';
+      popup.style.bottom = (window.innerHeight - rect.top + 4) + 'px';
+    } else {
+      popup.style.bottom = 'auto';
+      popup.style.top = (rect.bottom + 4) + 'px';
+    }
+
+    popup.classList.add('show');
+  }
+
+  function selectComboOption(val) {
+    if (activeComboInput) {
+      activeComboInput.value = val;
+      activeComboInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    closeComboPopup();
+  }
+
+  function closeComboPopup() {
+    const popup = document.getElementById('comboPopup');
+    popup.classList.remove('show');
+    activeComboInput = null;
+  }
+
+  function syncDraftInputsToMemory() {
+    const rows = document.querySelectorAll('#participantsTbody tr[data-key]');
+    rows.forEach(tr => {
+      const key = tr.getAttribute('data-key');
+      const prev = draftEdits[key] || allParticipants.find(p => getItemKey(p) === key) || {};
+      const addrEl = tr.querySelector('.inp-addr');
+      const typeEl = tr.querySelector('.inp-type');
+      const spotEl = tr.querySelector('.inp-spot');
+      const groupEl = tr.querySelector('.inp-group');
+      if (addrEl && typeEl) {
+        draftEdits[key] = {
+          address: addrEl.value.trim(),
+          type: typeEl.value,
+          candySpot: spotEl ? (spotEl.value.trim() || '未定') : (prev.candySpot || '未定'),
+          group: groupEl ? (groupEl.value.trim() || '未定') : (prev.group || '未定'),
+          candy: prev.candy !== undefined ? prev.candy : '未定'
+        };
+      }
+    });
+  }
+
+  function onTypeSelectChanged(key, newType) {
+    closeComboPopup();
+    const orig = allParticipants.find(p => getItemKey(p) === key);
+    if (!orig) return;
+
+    const cur = draftEdits[key] || Object.assign({}, orig);
+    cur.type = newType;
+
+    if (newType.includes('欠席')) {
+      cur.candySpot = '対象外';
+      cur.group = '対象外';
+      cur.candy = '0';
+    } else if (newType.includes('スポットのみ')) {
+      if (cur.candySpot === '対象外') cur.candySpot = '未定';
+      cur.group = cur.candySpot;
+      cur.candy = '0';
+    } else if (newType.includes('散策のみ')) {
+      cur.candySpot = '対象外';
+      if (cur.group === '対象外') cur.group = '未定';
+      cur.candy = orig.candy;
+    } else {
+      if (cur.candySpot === '対象外') cur.candySpot = '未定';
+      cur.group = cur.candySpot;
+      cur.candy = orig.candy;
+    }
+
+    draftEdits[key] = cur;
+    renderAll();
+  }
+
+  function onSpotInputChanged(key) {
+    const tr = document.querySelector(`#participantsTbody tr[data-key="${CSS.escape(key)}"]`);
+    const orig = allParticipants.find(p => getItemKey(p) === key);
+    if (!tr || !orig) return;
+
+    const cur = draftEdits[key] || Object.assign({}, orig);
+    const spotVal = tr.querySelector('.inp-spot').value.trim() || '未定';
+    cur.candySpot = spotVal;
+
+    const perm = getEditPermissions(cur.type);
+    if (perm.isSpotLinked) {
+      cur.group = spotVal;
+      const groupEl = tr.querySelector('.inp-group');
+      if (groupEl) groupEl.value = spotVal;
+    }
+
+    draftEdits[key] = cur;
+    updateRowModifiedClass(tr, orig, cur);
+    renderGroupSummary();
+  }
+
+  function onGeneralCellChanged(key) {
+    const tr = document.querySelector(`#participantsTbody tr[data-key="${CSS.escape(key)}"]`);
+    const orig = allParticipants.find(p => getItemKey(p) === key);
+    if (!tr || !orig) return;
+
+    const cur = draftEdits[key] || Object.assign({}, orig);
+    const addrEl = tr.querySelector('.inp-addr');
+    const groupEl = tr.querySelector('.inp-group');
+
+    if (addrEl) cur.address = addrEl.value.trim();
+    if (groupEl && !groupEl.disabled) cur.group = groupEl.value.trim() || '未定';
+
+    draftEdits[key] = cur;
+    updateRowModifiedClass(tr, orig, cur);
+    renderGroupSummary();
+  }
+
+  function updateRowModifiedClass(tr, orig, cur) {
+    const modified =
+      cur.address !== orig.address ||
+      cur.type !== orig.type ||
+      (cur.candySpot || '未定') !== (orig.candySpot || '未定') ||
+      (cur.group || '未定') !== (orig.group || '未定') ||
+      (cur.candy || '未定') !== (orig.candy || '未定');
+    tr.classList.toggle('row-modified', modified);
+  }
+
+  function updateEditButtonUI() {
+    const btn = document.getElementById('toggleEditBtn');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    const table = document.getElementById('participantsTable');
+    const hint = document.getElementById('sheetHintNote');
+
+    if (isEditMode) {
+      btn.textContent = '保存する';
+      btn.classList.add('saving-mode');
+      cancelBtn.style.display = 'inline-block';
+      table.classList.add('editing-active');
+      hint.textContent = '✏️ 編集中：両方/スポットはスポット変更でグループ自動連動・散策はスポット不可・欠席は対象外/対象外/0固定・お菓子数は一括ボタンで更新。';
+    } else {
+      btn.textContent = '編集';
+      btn.classList.remove('saving-mode');
+      cancelBtn.style.display = 'none';
+      table.classList.remove('editing-active');
+      hint.textContent = '※見出しをタップすると並び替えできます。右上の「編集」で編集モードに入れます。';
+    }
+  }
+
+  async function handleSingleEditButton() {
+    closeComboPopup();
+    if (!isEditMode) {
+      if (allParticipants.length === 0) return;
+      isEditMode = true;
+      draftEdits = {};
+      allParticipants.forEach(p => {
+        draftEdits[getItemKey(p)] = {
+          address: p.address,
+          type: p.type,
+          candySpot: p.candySpot,
+          group: p.group,
+          candy: p.candy
+        };
       });
-      if (!data.success) {
-        alert(data.message);
-        btn.disabled = false;
-        btn.innerText = '投稿する';
+      updateEditButtonUI();
+      renderAll();
+      return;
+    }
+
+    syncDraftInputsToMemory();
+
+    const changedList = [];
+    for (let i = 0; i < allParticipants.length; i++) {
+      const orig = allParticipants[i];
+      const key = getItemKey(orig);
+      const d = draftEdits[key];
+      if (!d) continue;
+
+      if (!d.address) {
+        alert(`No.${orig.rowNumber - 1}（元の番地：${orig.address}）の番地が空欄になっています。入力してください。`);
         return;
       }
-      renderBoardView(data.board);
+
+      const isModified =
+        d.address !== orig.address ||
+        d.type !== orig.type ||
+        (d.candySpot || '未定') !== (orig.candySpot || '未定') ||
+        (d.group || '未定') !== (orig.group || '未定') ||
+        (d.candy || '未定') !== (orig.candy || '未定');
+
+      if (isModified) {
+        changedList.push({ orig: orig, draft: d });
+      }
+    }
+
+    if (changedList.length === 0) {
+      isEditMode = false;
+      draftEdits = {};
+      updateEditButtonUI();
+      renderAll();
+      showToast('変更はありませんでした。');
+      return;
+    }
+
+    const btn = document.getElementById('toggleEditBtn');
+    const cancelBtn = document.getElementById('cancelEditBtn');
+    btn.disabled = true;
+    cancelBtn.disabled = true;
+    btn.textContent = '保存中...';
+
+    try {
+      let latestParticipants = allParticipants;
+      let latestSummary = summaryData;
+      for (let i = 0; i < changedList.length; i++) {
+        const item = changedList[i];
+        const data = await postGas({
+          action: 'adminUpdateParticipant',
+          passwordHash: cachedHash,
+          token: item.orig.token,
+          rowNumber: item.orig.rowNumber,
+          address: item.draft.address,
+          type: item.draft.type,
+          candySpot: item.draft.candySpot || '未定',
+          group: item.draft.group || '未定'
+        });
+
+        if (!data || !data.success) {
+          alert(`番地「${item.draft.address}」の保存に失敗しました: ${(data && data.message) || 'エラー'}`);
+          btn.disabled = false;
+          cancelBtn.disabled = false;
+          updateEditButtonUI();
+          return;
+        }
+        if (Array.isArray(data.participants)) {
+          latestParticipants = data.participants.map(normalizeParticipantRow);
+        }
+        if (data.summary) {
+          latestSummary = data.summary;
+        }
+      }
+
+      allParticipants = latestParticipants;
+      summaryData = latestSummary;
+      isEditMode = false;
+      draftEdits = {};
+      btn.disabled = false;
+      cancelBtn.disabled = false;
+      updateEditButtonUI();
+      renderAll();
+      showToast(`${changedList.length}件のステータスを更新しました。`);
     } catch (e) {
       alert(e.message);
       btn.disabled = false;
-      btn.innerText = '投稿する';
+      cancelBtn.disabled = false;
+      updateEditButtonUI();
     }
   }
 
-  async function submitBoardReply(parentId) {
-    const body = document.getElementById('replyText_' + parentId).value.trim();
-    if (!body) {
-      alert('返信内容を入力してください。');
+  function cancelBulkEdit() {
+    closeComboPopup();
+    isEditMode = false;
+    draftEdits = {};
+    updateEditButtonUI();
+    renderAll();
+  }
+
+  function formatTypeBadge(typeStr) {
+    const t = String(typeStr || '');
+    if (t.includes('欠席')) {
+      return '<span class="type-badge type-absent">欠席</span>';
+    }
+    if (t.includes('両方')) {
+      return '<span class="type-badge type-both">両方</span>';
+    }
+    if (t.includes('スポット')) {
+      return '<span class="type-badge type-spot">スポット</span>';
+    }
+    if (t.includes('散策')) {
+      return '<span class="type-badge type-walk">散策</span>';
+    }
+    return escapeHtml(t);
+  }
+
+  function formatCellVal(val) {
+    const v = String(val || '').trim();
+    if (!v || v === '未定' || v === '対象外') {
+      return `<span class="val-muted">${escapeHtml(v || '未定')}</span>`;
+    }
+    return escapeHtml(v);
+  }
+
+  function renderParticipants() {
+    const tbody = document.getElementById('participantsTbody');
+    const kw = String(document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+    const mapped = allParticipants.map((p, idx) => {
+      const key = getItemKey(p);
+      const cur = (isEditMode && draftEdits[key]) ? draftEdits[key] : p;
+      const rowNo = (p.rowNumber && p.rowNumber >= 2) ? (p.rowNumber - 1) : (idx + 1);
+      return { orig: p, cur: cur, key: key, rowNo: rowNo };
+    });
+
+    const filtered = mapped.filter(item => {
+      const cur = item.cur;
+      if (currentFilter === 'undecided') {
+        if (cur.candySpot !== '未定' && cur.group !== '未定' && cur.candy !== '未定') return false;
+      } else if (currentFilter === 'spot') {
+        if (!String(cur.type).includes('両方') && !String(cur.type).includes('スポット')) return false;
+      } else if (currentFilter === 'absent') {
+        if (!String(cur.type).includes('欠席')) return false;
+      }
+
+      if (!kw) return true;
+      const text = `${item.rowNo} ${cur.address} ${cur.type} ${cur.candySpot} ${cur.group} ${cur.candy}`.toLowerCase();
+      return text.includes(kw);
+    });
+
+    const sorted = sortItems(filtered);
+    document.getElementById('countLabel').innerText = `${sorted.length}/${allParticipants.length}件`;
+
+    if (sorted.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px; color:#a0aec0;">該当するデータがありません。</td></tr>`;
       return;
     }
 
-    try {
-      const data = await postGas({
-        action: 'postBoard',
-        token: currentUserData.token,
-        parentId: parentId,
-        body: body
-      });
-      if (!data.success) {
-        alert(data.message);
-        return;
+    const typeChoices = [
+      { value: '両方（散策＋スポット協力）', label: '両方' },
+      { value: '散策のみ', label: '散策' },
+      { value: 'スポットのみ', label: 'スポット' },
+      { value: '欠席', label: '欠席' }
+    ];
+
+    tbody.innerHTML = sorted.map(item => {
+      const p = item.orig;
+      const cur = item.cur;
+      const key = item.key;
+
+      if (isEditMode) {
+        const perm = getEditPermissions(cur.type);
+        const isModified =
+          cur.address !== p.address ||
+          cur.type !== p.type ||
+          (cur.candySpot || '未定') !== (p.candySpot || '未定') ||
+          (cur.group || '未定') !== (p.group || '未定') ||
+          (cur.candy || '未定') !== (p.candy || '未定');
+
+        const typeOpts = typeChoices.map(tc =>
+          `<option value="${escapeHtml(tc.value)}" ${cur.type === tc.value ? 'selected' : ''}>${escapeHtml(tc.label)}</option>`
+        ).join('');
+
+        return `
+          <tr data-key="${escapeHtml(key)}" class="${isModified ? 'row-modified' : ''}">
+            <td class="col-no">${item.rowNo}</td>
+            <td class="col-addr">
+              <input type="text" class="cell-input inp-addr" value="${escapeHtml(cur.address)}" oninput="onGeneralCellChanged('${escapeHtml(key)}')">
+            </td>
+            <td>
+              <select class="cell-select inp-type" onchange="onTypeSelectChanged('${escapeHtml(key)}', this.value)">${typeOpts}</select>
+            </td>
+            <td>
+              <div class="combo-wrap ${perm.canEditSpot ? '' : 'is-locked'}">
+                <input type="text" class="inp-spot" value="${escapeHtml(cur.candySpot)}" ${perm.canEditSpot ? '' : 'disabled'} oninput="onSpotInputChanged('${escapeHtml(key)}')">
+                <button type="button" class="combo-arrow" ${perm.canEditSpot ? '' : 'disabled'} onclick="openComboPopup(this)">▼</button>
+              </div>
+            </td>
+            <td>
+              <div class="combo-wrap ${perm.canEditGroup ? '' : 'is-locked'}">
+                <input type="text" class="inp-group" value="${escapeHtml(cur.group)}" ${perm.canEditGroup ? '' : 'disabled'} oninput="onGeneralCellChanged('${escapeHtml(key)}')">
+                <button type="button" class="combo-arrow" ${perm.canEditGroup ? '' : 'disabled'} onclick="openComboPopup(this)">▼</button>
+              </div>
+            </td>
+            <td>
+              <span class="cell-readonly">${formatCellVal(cur.candy)}</span>
+            </td>
+          </tr>
+        `;
       }
-      renderBoardView(data.board);
-    } catch (e) {
-      alert(e.message);
-    }
+
+      return `
+        <tr>
+          <td class="col-no">${item.rowNo}</td>
+          <td class="col-addr">${escapeHtml(cur.address)}</td>
+          <td>${formatTypeBadge(cur.type)}</td>
+          <td>${formatCellVal(cur.candySpot)}</td>
+          <td>${formatCellVal(cur.group)}</td>
+          <td>${formatCellVal(cur.candy)}</td>
+        </tr>
+      `;
+    }).join('');
   }
 
-  function showSection(id) {
-    ['loadingSection', 'authSection', 'menuSection'].forEach(sec => {
-      document.getElementById(sec).style.display = (sec === id) ? 'block' : 'none';
+  function renderGroupSummary() {
+    const requiredPerSpot = Number(summaryData.children) || 0;
+    document.getElementById('reqChildrenCount').innerText = requiredPerSpot;
+    document.getElementById('reqCandyPerSpot').innerText = requiredPerSpot;
+
+    const tbody = document.getElementById('groupSummaryTbody');
+    const groupMap = {};
+
+    allParticipants.forEach(p => {
+      const key = getItemKey(p);
+      const cur = (isEditMode && draftEdits[key]) ? draftEdits[key] : p;
+      const typeStr = String(cur.type || '');
+      if (typeStr.includes('欠席')) return;
+
+      const grp = String(cur.group || '未定').trim() || '未定';
+      if (grp === '対象外') return;
+
+      if (!groupMap[grp]) {
+        groupMap[grp] = { group: grp, households: 0, totalCandy: 0, undecidedCount: 0 };
+      }
+      groupMap[grp].households += 1;
+
+      const numCandy = parseCandyNumber(cur.candy);
+      if (numCandy !== null) {
+        groupMap[grp].totalCandy += numCandy;
+      } else {
+        groupMap[grp].undecidedCount += 1;
+      }
     });
-  }
 
-  function toggleMenu(num, isBoard) {
-    const el = document.getElementById('menu' + num);
-    const willOpen = (el.style.display !== 'block');
-    el.style.display = willOpen ? 'block' : 'none';
-    if (willOpen && isBoard && !boardLoadedOnce) {
-      loadBoardData();
-    }
-  }
-
-  function copyMyUrl() {
-    navigator.clipboard.writeText(currentPersonalUrl).then(() => {
-      alert('専用URLをコピーしました！\n' + currentPersonalUrl);
+    const groups = Object.values(groupMap).sort((a, b) => {
+      if (a.group === '未定') return 1;
+      if (b.group === '未定') return -1;
+      return a.group.localeCompare(b.group, 'ja');
     });
+
+    if (groups.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:14px; color:#a0aec0;">集計対象の所属グループがありません。</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = groups.map(g => {
+      const diff = g.totalCandy - requiredPerSpot;
+      const diffText = diff >= 0 ? `+${diff} 個` : `${diff} 個`;
+      const diffClass = diff >= 0 ? 'diff-ok' : 'diff-short';
+      const undecidedNote = g.undecidedCount > 0 ? ` <span class="val-muted">(未定${g.undecidedCount}件)</span>` : '';
+
+      return `
+        <tr>
+          <td><strong>${escapeHtml(g.group)}</strong></td>
+          <td>${g.households} 世帯</td>
+          <td><strong>${g.totalCandy} 個</strong>${undecidedNote}</td>
+          <td class="${diffClass}">${diffText}</td>
+        </tr>
+      `;
+    }).join('');
   }
 
-  function logout() {
-    if (!confirm('この端末のログイン記憶を解除してトップ画面に戻りますか？')) return;
-    localStorage.removeItem(STORAGE_TOKEN_KEY);
-    location.reload();
+  function showToast(text) {
+    const box = document.getElementById('toastBox');
+    box.innerText = '✅ ' + text;
+    box.style.display = 'block';
+    setTimeout(() => { box.style.display = 'none'; }, 4500);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
   }
 </script>
 </body>
