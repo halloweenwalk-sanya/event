@@ -285,6 +285,7 @@
 </div>
 
 <script>
+  // ⚠️ 正常動作している admin.html と同じ WebアプリURL（/exec）へ書き換えてください
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_f8vuCGQwmsg8N9CcItGBMe1YVWSkhCP5ubdoK8CM4xGxx8yk3RAgIJDBGNu4vI4C/exec';
 
   const STORAGE_TOKEN_KEY = 'hw_sanya_token_v1';
@@ -371,7 +372,12 @@
           if (cfg.deadlineText) {
             const badge = document.getElementById('dispDeadline');
             badge.style.display = 'block';
-            badge.innerText = `申込受付終了（締切：${cfg.deadlineText}）`; } } else if (cfg.deadlineText) { const badge = document.getElementById('dispDeadline'); badge.style.display = 'block'; badge.innerText = `申込・内容変更の期限：${cfg.deadlineText} まで`;
+            badge.innerText = `申込受付終了（締切：${cfg.deadlineText}）`;
+          }
+        } else if (cfg.deadlineText) {
+          const badge = document.getElementById('dispDeadline');
+          badge.style.display = 'block';
+          badge.innerText = `申込・内容変更の期限：${cfg.deadlineText} まで`;
         }
       }
     } catch (e) {
@@ -502,7 +508,8 @@
 
     sec.style.display = 'block';
     countEl.innerText = announcements.length > 3
-      ? `全${announcements.length}件（スクロール可）` : `全${announcements.length}件`;
+      ? `全${announcements.length}件（スクロール可）`
+      : `全${announcements.length}件`;
 
     listEl.innerHTML = announcements.map(a => `
       <div class="top-notice-item">
@@ -622,7 +629,16 @@
     if (isFirstRegister) {
       document.getElementById('welcomeBox').style.display = 'block';
       document.getElementById('myUrlText').innerText = currentPersonalUrl;
-      const shareText = `【${data.config.eventName}】\nマイページ専用URLです。グループ確認や当日連絡に使います。\n${currentPersonalUrl}`; document.getElementById('lineShareBtn').href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText); } else { document.getElementById('welcomeBox').style.display = 'none'; }  renderTopAnnouncements(data.announcements \vert{}\vert{} []);  // 1. 全体の申込状況 const absentNote = (data.summary.absent > 0) ? ` / 欠席 ${data.summary.absent}` : '';
+      const shareText = `【${data.config.eventName}】\nマイページ専用URLです。グループ確認や当日連絡に使います。\n${currentPersonalUrl}`;
+      document.getElementById('lineShareBtn').href = 'https://line.me/R/share?text=' + encodeURIComponent(shareText);
+    } else {
+      document.getElementById('welcomeBox').style.display = 'none';
+    }
+
+    renderTopAnnouncements(data.announcements || []);
+
+    // 1. 全体の申込状況
+    const absentNote = (data.summary.absent > 0) ? ` / 欠席 ${data.summary.absent}` : '';
     document.getElementById('menu1').innerHTML = `
       <div class="stat-grid">
         <div class="stat-card"><div class="stat-num">${data.summary.households}</div><div>参加世帯数</div></div>
@@ -703,7 +719,8 @@
       paypayBtnHtml = `<a href="${escapeHtml(data.config.paypayUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-paypay">PayPayで協力金を送金する</a>`;
     }
     document.getElementById('menu6').innerHTML = `
-      <div>${linkifyText(data.config.paypayInfo)}</div>${paypayBtnHtml}
+      <div>${linkifyText(data.config.paypayInfo)}</div>
+      ${paypayBtnHtml}
     `;
 
     // 7. 更新通知用LINE（オープンチャット）
@@ -724,7 +741,8 @@
 
     document.getElementById('menu7').innerHTML = `
       <div style="margin-bottom:8px; font-size:0.85rem;">運営からの更新通知（グループ・地図公開、当日連絡など）を受け取るための専用オープンチャットです。<br><span style="font-size:0.76rem; color:#a0aec0;">※お好きなニックネームで参加でき、他の参加者にLINEアカウントは見えません。</span></div>
-      ${passcodeHtml}${lineBtnHtml}
+      ${passcodeHtml}
+      ${lineBtnHtml}
     `;
 
     showSection('menuSection');
@@ -754,7 +772,8 @@
       <div>・登録番地：<strong>${escapeHtml(u.address)}</strong></div>
       <div>・ニックネーム：<strong>${nickDisp}</strong></div>
       <div>・子どもの人数：<strong>${u.children} 人</strong></div>
-      <div>・参加区分：<strong style="${typeStyle}">${escapeHtml(u.type)}</strong></div>${editControlHtml}
+      <div>・参加区分：<strong style="${typeStyle}">${escapeHtml(u.type)}</strong></div>
+      ${editControlHtml}
     `;
   }
 
@@ -794,4 +813,274 @@
       <div class="fixed-field"><strong>${escapeHtml(u.address)}</strong></div>
 
       <label>ニックネーム（任意・掲示板の表示名）</label>
-      <input type="text" id="editNickname" maxlength="20" value="${escapeHtml(u.nickname)}" placeholder="例: タナ
+      <input type="text" id="editNickname" maxlength="20" value="${escapeHtml(u.nickname)}" placeholder="例: タナカ">
+
+      <label>参加区分</label>
+      <select id="editType" onchange="onEditTypeChange()">${typeOptions}</select>
+
+      <label>参加する子どもの人数<span class="hint">※「スポットのみ」「欠席」の場合は自動で0人になります</span></label>
+      <select id="editChildren" ${isZeroLockedInit ? 'disabled' : ''}>${childOptions}</select>
+
+      <div class="btn-row">
+        <button id="saveEditBtn" class="btn" onclick="submitUpdate(false)">変更を保存する</button>
+        <button class="btn btn-sub" onclick="renderMenu2View()">キャンセル</button>
+      </div>
+      <div id="editMsg" class="msg-error"></div>
+    `;
+  }
+
+  function onEditTypeChange() {
+    const typeVal = document.getElementById('editType').value;
+    const childSel = document.getElementById('editChildren');
+    const zeroOpt = childSel.querySelector('option[value="0"]');
+
+    if (typeVal.includes('欠席') || typeVal.includes('スポットのみ')) {
+      if (zeroOpt) zeroOpt.disabled = false;
+      childSel.value = '0';
+      childSel.disabled = true;
+    } else {
+      if (zeroOpt) zeroOpt.disabled = true;
+      childSel.disabled = false;
+      if (childSel.value === '0') childSel.value = '1';
+    }
+  }
+
+  async function submitUpdate(nicknameOnly) {
+    const nickname = document.getElementById('editNickname').value.trim();
+    const msg = document.getElementById('editMsg');
+    const btn = document.getElementById('saveEditBtn');
+
+    const payload = {
+      action: 'update',
+      token: currentUserData.token,
+      nicknameOnly: nicknameOnly,
+      nickname: nickname
+    };
+
+    if (!nicknameOnly) {
+      const type = document.getElementById('editType').value;
+      const children = (type.includes('欠席') || type.includes('スポットのみ'))
+        ? 0
+        : document.getElementById('editChildren').value;
+      payload.type = type;
+      payload.children = children;
+    }
+
+    btn.disabled = true;
+    msg.innerText = '更新中...';
+
+    try {
+      const data = await postGas(payload);
+      if (!data.success) {
+        msg.innerText = data.message;
+        btn.disabled = false;
+        return;
+      }
+
+      renderMyPage(data, false);
+      document.getElementById('menu2').style.display = 'block';
+      alert('登録内容を更新しました！');
+    } catch (e) {
+      msg.innerText = e.message || '更新中にエラーが発生しました';
+      btn.disabled = false;
+    }
+  }
+
+  // ==========================================
+  // 掲示板機能（メニュー5・URL自動リンク化対応）
+  // ==========================================
+  async function loadBoardData() {
+    if (!currentConfigData || !currentConfigData.isBoardPublished) return;
+    const box = document.getElementById('menu5');
+    box.innerHTML = `<div style="color:#cbd5e0;">読み込み中...</div>`;
+
+    try {
+      const data = await postGas({ action: 'getBoard', token: currentUserData.token });
+      if (!data.success) {
+        box.innerHTML = `<div class="msg-error">${escapeHtml(data.message)}</div>`;
+        return;
+      }
+      boardLoadedOnce = true;
+      renderBoardView(data.board);
+    } catch (e) {
+      box.innerHTML = `<div class="msg-error">${escapeHtml(e.message)}</div>`;
+    }
+  }
+
+  function renderBoardView(board) {
+    const box = document.getElementById('menu5');
+
+    renderTopAnnouncements(board.announcements || []);
+
+    let annHtml = '';
+    if (board.announcements && board.announcements.length > 0) {
+      annHtml += `<div style="font-weight:bold; color:#ff9800; margin-bottom:6px; font-size:0.9rem;">📢 運営からのお知らせ</div>`;
+      board.announcements.forEach(a => {
+        annHtml += `
+          <div class="pin-card">
+            <div class="post-meta">${escapeHtml(a.displayName)}</div>
+            <div class="post-time">${escapeHtml(a.createdAt)}</div>
+            <div class="post-title">${escapeHtml(a.title)}</div>
+            <div class="post-body">${linkifyText(a.body)}</div>
+          </div>
+        `;
+      });
+    }
+
+    let threadsHtml = `<div style="font-weight:bold; color:#fbd38d; margin:12px 0 8px; font-size:0.9rem;">💬 参加者・スポット連絡スレッド</div>`;
+    if (!board.threads || board.threads.length === 0) {
+      threadsHtml += `<div style="color:#a0aec0; font-size:0.85rem; margin-bottom:12px;">まだスレッドはありません。最初の投稿をしてみましょう！</div>`;
+    } else {
+      board.threads.forEach(t => {
+        let repliesHtml = '';
+        if (t.replies && t.replies.length > 0) {
+          repliesHtml += `<div class="reply-list">`;
+          t.replies.forEach(r => {
+            repliesHtml += `
+              <div class="reply-item">
+                <div class="post-meta">${escapeHtml(r.displayName)}</div>
+                <div class="post-time">${escapeHtml(r.createdAt)}</div>
+                <div class="post-body">${linkifyText(r.body)}</div>
+              </div>
+            `;
+          });
+          repliesHtml += `</div>`;
+        }
+
+        threadsHtml += `
+          <div class="thread-card">
+            <div class="post-meta">${escapeHtml(t.displayName)}</div>
+            <div class="post-time">${escapeHtml(t.createdAt)}</div>
+            <div class="post-title">${escapeHtml(t.title)}</div>
+            <div class="post-body">${linkifyText(t.body)}</div>
+            ${repliesHtml}
+            <div style="margin-top:8px;">
+              <button class="btn-small" onclick="toggleReplyBox('${escapeHtml(t.id)}')">💬 返信する</button>
+            </div>
+            <div id="replyBox_${escapeHtml(t.id)}" class="reply-box">
+              <textarea id="replyText_${escapeHtml(t.id)}" maxlength="500" placeholder="返信内容を入力..."></textarea>
+              <button class="btn btn-sub" onclick="submitBoardReply('${escapeHtml(t.id)}')">返信を送信する</button>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <button class="btn-small" onclick="toggleNewThreadForm()">＋ 新しいスレッドを立てる</button>
+        <button class="btn-small" onclick="loadBoardData()">🔄 最新に更新</button>
+      </div>
+
+      <div id="newThreadForm" style="display:none; background:#1f2937; padding:12px; border-radius:8px; margin-bottom:14px; border:1px solid #4a5568;">
+        <label>スレッドのタイトル（40文字以内）</label>
+        <input type="text" id="newThreadTitle" maxlength="40" placeholder="例：Aグループお菓子残り状況／雨天時の連絡">
+        <label>本文（500文字以内）</label>
+        <textarea id="newThreadBody" maxlength="500" placeholder="内容を入力してください（URLは自動でリンクになります）"></textarea>
+        <div class="btn-row">
+          <button id="postThreadBtn" class="btn" onclick="submitNewThread()">投稿する</button>
+          <button class="btn btn-sub" onclick="toggleNewThreadForm()">閉じる</button>
+        </div>
+      </div>
+
+      ${annHtml}
+      ${threadsHtml}
+    `;
+  }
+
+  function toggleNewThreadForm() {
+    const el = document.getElementById('newThreadForm');
+    el.style.display = (el.style.display === 'none') ? 'block' : 'none';
+  }
+
+  function toggleReplyBox(threadId) {
+    const el = document.getElementById('replyBox_' + threadId);
+    el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+  }
+
+  async function submitNewThread() {
+    const title = document.getElementById('newThreadTitle').value.trim();
+    const body = document.getElementById('newThreadBody').value.trim();
+    const btn = document.getElementById('postThreadBtn');
+
+    if (!title || !body) {
+      alert('タイトルと本文を入力してください。');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = '投稿中...';
+    try {
+      const data = await postGas({
+        action: 'postBoard',
+        token: currentUserData.token,
+        title: title,
+        body: body
+      });
+      if (!data.success) {
+        alert(data.message);
+        btn.disabled = false;
+        btn.innerText = '投稿する';
+        return;
+      }
+      renderBoardView(data.board);
+    } catch (e) {
+      alert(e.message);
+      btn.disabled = false;
+      btn.innerText = '投稿する';
+    }
+  }
+
+  async function submitBoardReply(parentId) {
+    const body = document.getElementById('replyText_' + parentId).value.trim();
+    if (!body) {
+      alert('返信内容を入力してください。');
+      return;
+    }
+
+    try {
+      const data = await postGas({
+        action: 'postBoard',
+        token: currentUserData.token,
+        parentId: parentId,
+        body: body
+      });
+      if (!data.success) {
+        alert(data.message);
+        return;
+      }
+      renderBoardView(data.board);
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  function showSection(id) {
+    ['loadingSection', 'authSection', 'menuSection'].forEach(sec => {
+      document.getElementById(sec).style.display = (sec === id) ? 'block' : 'none';
+    });
+  }
+
+  function toggleMenu(num, isBoard) {
+    const el = document.getElementById('menu' + num);
+    const willOpen = (el.style.display !== 'block');
+    el.style.display = willOpen ? 'block' : 'none';
+    if (willOpen && isBoard && !boardLoadedOnce) {
+      loadBoardData();
+    }
+  }
+
+  function copyMyUrl() {
+    navigator.clipboard.writeText(currentPersonalUrl).then(() => {
+      alert('専用URLをコピーしました！\n' + currentPersonalUrl);
+    });
+  }
+
+  function logout() {
+    if (!confirm('この端末のログイン記憶を解除してトップ画面に戻りますか？')) return;
+    localStorage.removeItem(STORAGE_TOKEN_KEY);
+    location.reload();
+  }
+</script>
+</body>
+</html>
