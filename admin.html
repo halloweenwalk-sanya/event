@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
   <title>運営管理画面 | 山谷ハロウィンウォーク</title>
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -19,6 +20,7 @@
     label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; color: #e2e8f0; }
     input, textarea { width: 100%; padding: 11px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #4a5568; background: #1f2937; color: #fff; font-size: 0.95rem; }
     input[type="file"] { padding: 9px 10px; font-size: 0.85rem; }
+    input[type="date"] { color-scheme: dark; }
     textarea { resize: vertical; min-height: 70px; }
     .btn { width: 100%; padding: 13px; background: #ff7a00; color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: bold; cursor: pointer; display: block; text-align: center; text-decoration: none; margin-bottom: 10px; }
     .btn:last-child { margin-bottom: 0; }
@@ -26,6 +28,7 @@
     .btn-sub { background: #4a5568; }
     .btn-blue { background: #2b6cb0; }
     .btn-green { background: #2f855a; }
+    .btn-line { background: #06C755; }
     .btn-danger { background: #c53030; }
     .btn-small { background: none; border: 1px solid #718096; color: #cbd5e0; border-radius: 6px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; }
 
@@ -43,9 +46,43 @@
     .badge-on { background: #2f855a; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
     .badge-off { background: #4a5568; color: #cbd5e0; padding: 3px 10px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; }
 
+    .date-row { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .date-row input[type="date"] { margin-bottom: 0; flex: 1; }
+    .time-fixed-badge { background: #111827; border: 1px solid #4a5568; color: #fbd38d; padding: 10px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: bold; white-space: nowrap; }
+
     .map-status-box { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-bottom: 12px; font-size: 0.83rem; }
     .map-status-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
     .map-status-row a { color: #63b3ed; text-decoration: underline; font-weight: bold; }
+
+    /* オープンチャット通知文ワンタップコピーボックス */
+    .notify-box {
+      background: #173026;
+      border: 1.5px solid #06C755;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .notify-box-title {
+      font-weight: bold;
+      color: #68d391;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .notify-preview {
+      background: #111827;
+      border: 1px solid #2f855a;
+      border-radius: 6px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
 
     .sub-box { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-top: 12px; }
     .preview-img { width: 100%; max-height: 280px; object-fit: contain; border-radius: 6px; border: 1px solid #4a5568; background: #111827; margin-bottom: 10px; display: none; }
@@ -59,6 +96,7 @@
 
     .mod-item { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
     .mod-hidden { opacity: 0.55; border-style: dashed; }
+    .auto-link { color: #63b3ed; text-decoration: underline; word-break: break-all; }
   </style>
 </head>
 <body>
@@ -70,7 +108,7 @@
     <div>管理システム確認中...</div>
   </div>
 
-  <!-- 初回セットアップ画面（管理者情報初期化後） -->
+  <!-- 初回セットアップ画面 -->
   <div id="setupSection" class="card" style="display:none;">
     <div class="logo-wrap"><img src="icon.png" class="logo-img" onerror="this.style.display='none'"></div>
     <h1>管理者 初期セットアップ</h1>
@@ -142,6 +180,16 @@
 
     <div id="toastBox" class="toast"></div>
 
+    <!-- オープンチャット更新通知用ワンタップコピーボックス -->
+    <div id="lineNotifyBox" class="notify-box">
+      <div class="notify-box-title">
+        <span>📣 オープンチャットへ更新を通知する</span>
+        <button type="button" class="btn-small" onclick="hideLineNotifyBox()">閉じる</button>
+      </div>
+      <div id="lineNotifyText" class="notify-preview"></div>
+      <button type="button" class="btn btn-line" onclick="copyNotifyAndOpenLine()">📋 通知文をコピーしてオープンチャットを開く</button>
+    </div>
+
     <!-- 1. 現在の申込状況 -->
     <div class="card">
       <h1 id="evName" style="margin-bottom:4px;">山谷ハロウィンウォーク</h1>
@@ -160,6 +208,7 @@
     <!-- 2. 受付ステータス・公開フラグ操作 -->
     <div class="card">
       <h2>２．受付状態・マイページ公開設定</h2>
+      <div class="note">※「受付中」でも申込・変更期限（23:59）を過ぎると、参加者画面は自動的に受付終了へ切り替わります。</div>
       <label>受付ステータス（トップページの申込フォーム制御）</label>
       <div class="status-btn-row">
         <button id="stBtnPrep" class="status-chip" onclick="setReceptionStatus('準備中')">準備中</button>
@@ -201,7 +250,7 @@
       </div>
     </div>
 
-    <!-- 3. イベント基本設定の編集（スプレッドシートを開かず必要項目のみ更新） -->
+    <!-- 3. イベント基本設定の編集（カレンダー期限23:59固定・オープンチャット設定含む） -->
     <div class="card">
       <h2>３．イベント基本設定の編集</h2>
       <div class="note">スプレッドシートを直接開かずに、公開ページに表示される基本情報のみ更新できます。</div>
@@ -212,11 +261,20 @@
       <label for="cfgEventDate">開催日時</label>
       <input type="text" id="cfgEventDate" placeholder="例: 2027年10月31日(日) 13:00〜16:00">
 
-      <label for="cfgDeadline">申込・変更期限<span class="hint">例: 2027/10/20 23:59（空欄で期限なし）</span></label>
-      <input type="text" id="cfgDeadline" placeholder="例: 2027/10/20 23:59">
+      <label for="cfgDeadlineDate">申込・変更期限（カレンダー選択／23:59固定）<span class="hint">※空欄にすると期限なしになります</span></label>
+      <div class="date-row">
+        <input type="date" id="cfgDeadlineDate">
+        <span class="time-fixed-badge">23:59 固定</span>
+      </div>
 
       <label for="cfgPaypayUrl">PayPay送金URL<span class="hint">https:// から始まる送金リンク（未設定時は空欄）</span></label>
       <input type="url" id="cfgPaypayUrl" placeholder="https://qr.paypay.ne.jp/...">
+
+      <label for="cfgLineUrl">更新通知用LINEオープンチャット URL<span class="hint">マイページ項目7に表示する招待URL</span></label>
+      <input type="url" id="cfgLineUrl" placeholder="https://line.me/ti/g2/...">
+
+      <label for="cfgLinePasscode">オープンチャット参加コード（任意）<span class="hint">※参加コード制にしている場合、マイページ項目7に表示されます</span></label>
+      <input type="text" id="cfgLinePasscode" maxlength="30" placeholder="例: 2027hw">
 
       <button id="saveBasicCfgBtn" class="btn btn-green" onclick="submitBasicConfig()">基本設定を保存する</button>
       <div id="basicCfgMsg" class="msg-error"></div>
@@ -225,7 +283,7 @@
     <!-- 4. 参加者ステータス・地図管理 -->
     <div class="card">
       <h2>４．参加者ステータス・地図管理</h2>
-      <div class="note">参加者のステータス編集、お菓子スポット地図の作成、散策経路地図の更新を行えます。</div>
+      <div class="note">参加者のステータス編集（A〜Nの14グループ）、お菓子スポット地図の作成、散策経路地図の更新を行えます。</div>
 
       <a href="./participants.html" class="btn btn-blue">👥 参加者ステータスを編集する</a>
       <a href="./map.html" class="btn">🍬 お菓子スポット地図を作成・登録する</a>
@@ -251,14 +309,21 @@
         <button id="uploadRouteMapBtn" class="btn btn-sub" onclick="submitRouteMapUpload()" disabled>🚶 選択した画像をアップロードして更新</button>
         <div id="routeMapMsg" class="msg-error"></div>
       </div>
+
+      <!-- 不正登録削除専用画面への導線（作業ミス防止のため分離） -->
+      <div class="danger-zone" style="margin-top:14px;">
+        <div style="font-size:0.84rem; color:#feb2b2; font-weight:bold; margin-bottom:4px;">🛡️ 不正登録の削除・トークン無効化（専用画面）</div>
+        <div class="note" style="margin-bottom:8px;">なりすましや誤登録を削除して専用URLを無効化します（誤操作防止のためステータス編集とは別画面です）。</div>
+        <a href="./delete_participants.html" class="btn btn-danger" style="margin-bottom:0;">🗑️ 不正登録の削除画面を開く</a>
+      </div>
     </div>
 
-    <!-- 5. 掲示板管理（運営お知らせ投稿・モデレーション） -->
+    <!-- 5. 掲示板管理（運営お知らせ投稿・URL自動リンク化・モデレーション） -->
     <div class="card">
       <h2>５．当日連絡掲示板の管理</h2>
-      <label>運営からのお知らせ投稿（マイページ最上部に常時固定表示）</label>
+      <label>運営からのお知らせ投稿（マイページ最上部に常時固定表示・URL自動リンク化対応）</label>
       <input type="text" id="adminBoardTitle" maxlength="40" placeholder="例：【重要】本日の開催について">
-      <textarea id="adminBoardBody" maxlength="500" placeholder="参加者全員に伝えたい連絡事項を入力"></textarea>
+      <textarea id="adminBoardBody" maxlength="500" placeholder="参加者全員に伝えたい連絡事項を入力（https://... は自動でリンクになります）"></textarea>
       <button id="adminPostBoardBtn" class="btn" onclick="submitAdminAnnouncement()">運営お知らせを投稿する</button>
 
       <div style="font-weight:bold; font-size:0.88rem; color:#fbd38d; margin:14px 0 8px;">投稿一覧（表示／非表示の切替）</div>
@@ -284,10 +349,11 @@
       </div>
     </div>
 
-    <!-- 7. 管理者セキュリティ設定（パスワード変更＋メールアドレス変更確認コード認証） -->
+    <!-- 7. 管理者セキュリティ設定 -->
     <div class="card">
       <h2>７．管理者セキュリティ設定</h2>
-      <div id="dispAdminEmail" class="note"></div>
+      <div id="dispAdminEmail" class="note" style="margin-bottom:4px;"></div>
+      <div id="dispSystemFrom" class="note" style="color:#fbd38d;"></div>
 
       <!-- メールアドレス変更 -->
       <button class="btn btn-sub" onclick="toggleEmailForm()">管理者メールアドレスを変更する</button>
@@ -332,6 +398,8 @@
   let pendingLoginHash = '';
   let pendingRouteMapBase64 = '';
   let pendingEmailRequestId = '';
+  let lastDashboard = null;
+  let currentNotifyText = '';
 
   function syncAdminSessionHash(hash) {
     if (hash) {
@@ -390,6 +458,14 @@
       .replace(/'/g, '&#039;');
   }
 
+  // 安全にHTMLエスケープした上でURLのみ別タブリンク化
+  function linkifyText(str) {
+    const escaped = escapeHtml(str);
+    return escaped.replace(/(https?:\/\/[^\s<>"'）)]+)/g, function(url) {
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="auto-link">${url}</a>`;
+    });
+  }
+
   async function createAdminHash(pass) {
     const raw = `${String(pass).trim()}:${ADMIN_HASH_SALT}`;
     const msgUint8 = new TextEncoder().encode(raw);
@@ -408,6 +484,43 @@
       return JSON.parse(text);
     } catch (e) {
       throw new Error('通信エラー: ' + text.replace(/<[^>]*>/g, '').slice(0, 80));
+    }
+  }
+
+  // ==========================================
+  // オープンチャット用「更新通知文」生成＆コピー
+  // ==========================================
+  function showLineNotifySuggestion(summaryLine) {
+    const d = lastDashboard || {};
+    const ev = d.eventName || '山谷ハロウィンウォーク';
+    const siteUrl = d.siteBaseUrl || (window.location.origin + window.location.pathname.replace(/[^/]*$/, ''));
+    currentNotifyText = [
+      `🎃【${ev}】情報を更新しました！`,
+      summaryLine,
+      `詳細はマイページよりご確認ください。`,
+      siteUrl
+    ].join('\n');
+
+    document.getElementById('lineNotifyText').innerText = currentNotifyText;
+    document.getElementById('lineNotifyBox').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function hideLineNotifyBox() {
+    document.getElementById('lineNotifyBox').style.display = 'none';
+  }
+
+  async function copyNotifyAndOpenLine() {
+    if (!currentNotifyText) return;
+    try {
+      await navigator.clipboard.writeText(currentNotifyText);
+      showToast('通知文をクリップボードにコピーしました。オープンチャットに貼り付けて送信してください。');
+    } catch (e) {
+      prompt('以下の通知文をコピーしてオープンチャットへ貼り付けてください：', currentNotifyText);
+    }
+    const lineUrl = lastDashboard && lastDashboard.lineUrl;
+    if (lineUrl && /^https?:\/\//i.test(lineUrl)) {
+      window.open(lineUrl, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -577,6 +690,7 @@
   // ダッシュボード描画・各種操作
   // ==========================================
   function renderDashboard(d) {
+    lastDashboard = d;
     document.getElementById('evName').innerText = d.eventName;
     document.getElementById('evDate').innerText = d.eventDate;
 
@@ -587,13 +701,15 @@
     document.getElementById('stBreakdown').innerText =
       `内訳：両方 ${d.summary.both} / スポットのみ ${d.summary.spot} / 散策のみ ${d.summary.walk} / 欠席 ${d.summary.absent}`;
     document.getElementById('stDeadline').innerText =
-      d.deadlineText ? `申込・変更期限：${d.deadlineText}（${d.isExpired ? '期限経過' : '期限内'}）` : '';
+      d.deadlineText ? `申込・変更期限：${d.deadlineText}（${d.isExpired ? '期限経過・自動受付終了' : '期限内'}）` : '申込・変更期限：設定なし';
 
     // 基本設定フォームへ現在値を反映
     document.getElementById('cfgEventName').value = d.eventName || '';
     document.getElementById('cfgEventDate').value = d.eventDate || '';
-    document.getElementById('cfgDeadline').value = d.deadlineText || '';
+    document.getElementById('cfgDeadlineDate').value = d.deadlineDate || '';
     document.getElementById('cfgPaypayUrl').value = d.paypayUrl || '';
+    document.getElementById('cfgLineUrl').value = d.lineUrl || '';
+    document.getElementById('cfgLinePasscode').value = d.linePasscode || '';
 
     // 受付ステータスチップ
     document.getElementById('stBtnPrep').className = 'status-chip' + (d.receptionStatus === '準備中' ? ' active' : '');
@@ -629,6 +745,7 @@
       archInput.value = d.nextArchiveSheetName || '';
     }
     document.getElementById('dispAdminEmail').innerText = `現在の2段階認証メール通知先：${d.adminEmailMasked}`;
+    document.getElementById('dispSystemFrom').innerText = `送信元（FROM）設定：${d.systemFromEmail || 'halloweenwalk.sanya+notify@gmail.com'}`;
 
     const archBtn = document.getElementById('archiveBtn');
     const archWarn = document.getElementById('archNotConfigured');
@@ -644,7 +761,7 @@
   }
 
   // ==========================================
-  // 基本設定4項目の更新
+  // 基本設定の更新
   // ==========================================
   async function submitBasicConfig() {
     const hash = sessionStorage.getItem(SESSION_HASH_KEY);
@@ -652,8 +769,10 @@
 
     const eventName = document.getElementById('cfgEventName').value.trim();
     const eventDate = document.getElementById('cfgEventDate').value.trim();
-    const deadlineText = document.getElementById('cfgDeadline').value.trim();
+    const deadlineDate = document.getElementById('cfgDeadlineDate').value.trim();
     const paypayUrl = document.getElementById('cfgPaypayUrl').value.trim();
+    const lineUrl = document.getElementById('cfgLineUrl').value.trim();
+    const linePasscode = document.getElementById('cfgLinePasscode').value.trim();
     const msg = document.getElementById('basicCfgMsg');
     const btn = document.getElementById('saveBasicCfgBtn');
 
@@ -663,8 +782,12 @@
       msg.innerText = 'PayPay送金URLは https:// または http:// から入力してください。';
       return;
     }
+    if (lineUrl && !/^https?:\/\//i.test(lineUrl)) {
+      msg.innerText = '更新通知用LINE URLは https:// または http:// から入力してください。';
+      return;
+    }
 
-    if (!confirm('イベント基本設定（イベント名・開催日時・申込期限・PayPay送金URL）を更新しますか？')) return;
+    if (!confirm('イベント基本設定を更新しますか？' + (deadlineDate ? `\n（申込・変更期限：${deadlineDate.replace(/-/g, '/')} 23:59）` : '\n（申込・変更期限：設定なし）'))) return;
 
     btn.disabled = true;
     btn.innerText = '保存中...';
@@ -676,8 +799,10 @@
         passwordHash: hash,
         eventName: eventName,
         eventDate: eventDate,
-        deadlineText: deadlineText,
-        paypayUrl: paypayUrl
+        deadlineDate: deadlineDate,
+        paypayUrl: paypayUrl,
+        lineUrl: lineUrl,
+        linePasscode: linePasscode
       });
       if (!data.success) {
         msg.innerText = data.message;
@@ -776,6 +901,9 @@
       btn.innerText = '🚶 選択した画像をアップロードして更新';
       renderDashboard(data.dashboard);
       showToast(data.message);
+      if (data.dashboard && data.dashboard.isMapPublished) {
+        showLineNotifySuggestion('🚶 散策経路の地図を更新しました。');
+      }
     } catch (e) {
       msg.innerText = e.message;
       btn.disabled = false;
@@ -914,7 +1042,7 @@
             <button class="btn-small" onclick="toggleBoardPostVis('${escapeHtml(p.id)}')">${isHidden ? '再表示する' : '非表示にする'}</button>
           </div>
           <div style="font-size:0.72rem; color:#a0aec0;">${escapeHtml(p.createdAt)}（現在：${escapeHtml(p.status)}）</div>
-          <div style="font-size:0.84rem; margin-top:4px; white-space:pre-wrap;">${prefix}${escapeHtml(p.body)}</div>
+          <div style="font-size:0.84rem; margin-top:4px; white-space:pre-wrap; word-break:break-word;">${prefix}${linkifyText(p.body)}</div>
         </div>
       `;
     }).join('');
@@ -962,6 +1090,14 @@
     if (data.success) {
       renderDashboard(data.dashboard);
       showToast(data.message);
+      if (data.changedFlag && data.changedFlag.state === 'ON') {
+        const labelMap = {
+          'グループ・お菓子公開': '「グループ・準備お菓子数」を公開しました！',
+          'マップ公開': '「散策経路・お菓子スポットの地図」を公開しました！',
+          '掲示板公開': '「当日連絡掲示板」を公開しました！'
+        };
+        showLineNotifySuggestion(labelMap[flagKey] || `「${flagKey}」を公開しました！`);
+      }
     } else {
       alert(data.message);
     }
@@ -997,6 +1133,7 @@
       document.getElementById('adminBoardBody').value = '';
       renderDashboard(data.dashboard);
       showToast(data.message);
+      showLineNotifySuggestion(`📢 運営から新しいお知らせを掲載しました。\n「${title}」`);
     } finally {
       btn.disabled = false;
       btn.innerText = '運営お知らせを投稿する';
