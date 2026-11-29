@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
   <title>参加者ステータス編集 | 山谷ハロウィンウォーク</title>
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
@@ -27,7 +28,6 @@
       align-items: center;
     }
 
-    /* 一括計算ボタンボックス */
     .batch-candy-box {
       background: #1f2937;
       border: 1px solid #4a5568;
@@ -45,7 +45,7 @@
       font-weight: bold;
       display: block;
       margin-top: 2px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
     .btn-batch-calc {
       width: 100%;
@@ -342,7 +342,6 @@
       color: #fff;
     }
 
-    /* 読み取り専用セル表示（準備お菓子数・連動ロック項目など） */
     .cell-readonly {
       display: inline-block;
       width: 100%;
@@ -363,7 +362,7 @@
       border-radius: 8px;
       box-shadow: 0 8px 20px rgba(0,0,0,0.55);
       min-width: 76px;
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
       display: none;
     }
@@ -490,20 +489,20 @@
   <div id="mainSection" style="display:none;">
     <div class="card">
       <h1 id="pageEventName">参加者ステータス編集</h1>
-      <div class="sub-title">受付期間にかかわらず参加者のステータスを編集できます</div>
+      <div class="sub-title">受付期間にかかわらず参加者のステータスを編集できます（グループA〜N対応）</div>
 
       <!-- 準備お菓子数 一括自動計算・更新ボタン -->
       <div class="batch-candy-box">
         <div class="batch-candy-info">
           現在のスポット数：<strong id="batchSpotCount" style="color:#ff9800;">0</strong> ヶ所
-          <span class="batch-candy-formula">計算式：子どもの人数 × スポット数 ＋ 2（欠席は 0 ／ 個別編集不可）</span>
+          <span class="batch-candy-formula">計算式：子どもの人数 × スポット数 ＋ 2（スポットのみ・欠席は 0 ／ 個別編集不可）</span>
         </div>
         <button type="button" id="batchCalcBtn" class="btn-batch-calc" onclick="runBatchCalcCandy()">
           🧮 お菓子数を一括計算して更新（子×スポット+2）
         </button>
       </div>
 
-      <input type="text" id="searchInput" class="search-input" placeholder="🔍 番地・グループで検索（例: 6004 / A）" oninput="onSearchOrFilterChange()">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 番地・グループで検索（例: 6004 / A〜N）" oninput="onSearchOrFilterChange()">
 
       <div class="filter-row">
         <button type="button" class="filter-chip active" id="fltAll" onclick="setFilter('all')">すべて</button>
@@ -584,7 +583,8 @@
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_f8vuCGQwmsg8N9CcItGBMe1YVWSkhCP5ubdoK8CM4xGxx8yk3RAgIJDBGNu4vI4C/exec';
   const ADMIN_HASH_SALT = 'hw_sanya_admin_salt_2027';
 
-  const GROUP_OPTIONS = ['未定', 'A', 'B', 'C', 'D', 'E'];
+  // グループ範囲：A〜N（14枠）
+  const GROUP_OPTIONS = ['未定', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N'];
 
   let cachedHash = '';
   let allParticipants = [];
@@ -727,26 +727,23 @@
     renderGroupSummary();
   }
 
-  // ==========================================
-  // ステータス編集ルール判定ヘルパー
-  // ==========================================
   function getEditPermissions(typeStr) {
     const t = String(typeStr || '');
     const isAbsent = t.includes('欠席');
     const isWalkOnly = !isAbsent && t.includes('散策のみ');
-    const isSpotLinked = !isAbsent && !isWalkOnly; // 両方 または スポットのみ
+    const isSpotLinked = !isAbsent && !isWalkOnly;
     return {
       isAbsent: isAbsent,
       isWalkOnly: isWalkOnly,
       isSpotLinked: isSpotLinked,
       canEditSpot: isSpotLinked,
-      canEditGroup: isWalkOnly // 両方・スポットはお菓子スポットと自動連動、欠席はロック
+      canEditGroup: isWalkOnly
     };
   }
 
   async function runBatchCalcCandy() {
     const spots = Number(summaryData.totalSpots) || 0;
-    if (!confirm(`全世帯の準備お菓子数を「子どもの人数 × ${spots}（スポット数）＋ 2」で一括更新しますか？\n（※欠席世帯は「0」になります）`)) {
+    if (!confirm(`全世帯の準備お菓子数を「子どもの人数 × ${spots}（スポット数）＋ 2」で一括更新しますか？\n（※スポットのみ・欠席世帯は「0」になります）`)) {
       return;
     }
 
@@ -953,7 +950,6 @@
     });
   }
 
-  // 参加形態の変更時：ルールに従って自動更新＆行を再描画
   function onTypeSelectChanged(key, newType) {
     closeComboPopup();
     const orig = allParticipants.find(p => getItemKey(p) === key);
@@ -966,12 +962,15 @@
       cur.candySpot = '対象外';
       cur.group = '対象外';
       cur.candy = '0';
+    } else if (newType.includes('スポットのみ')) {
+      if (cur.candySpot === '対象外') cur.candySpot = '未定';
+      cur.group = cur.candySpot;
+      cur.candy = '0';
     } else if (newType.includes('散策のみ')) {
       cur.candySpot = '対象外';
       if (cur.group === '対象外') cur.group = '未定';
       cur.candy = orig.candy;
     } else {
-      // 両方・スポットのみ：お菓子スポットと所属グループを連動
       if (cur.candySpot === '対象外') cur.candySpot = '未定';
       cur.group = cur.candySpot;
       cur.candy = orig.candy;
@@ -981,7 +980,6 @@
     renderAll();
   }
 
-  // お菓子スポットの変更時（両方・スポットのみ）：所属グループを同じ値へ自動連動
   function onSpotInputChanged(key) {
     const tr = document.querySelector(`#participantsTbody tr[data-key="${CSS.escape(key)}"]`);
     const orig = allParticipants.find(p => getItemKey(p) === key);
