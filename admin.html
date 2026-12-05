@@ -15,7 +15,7 @@
     .logo-wrap { text-align: center; margin-bottom: 8px; }
     .logo-img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
     h1 { margin: 0 0 4px; color: #ff9800; font-size: 1.25rem; text-align: center; }
-    .sub-title { text-align: center; font-size: 0.85rem; color: #cbd5e0; margin-bottom: 16px; }
+    .sub-title { text-align: center; font-size: 0.85rem; color: #cbd5e0; margin-bottom: 14px; }
     h2 { margin: 0 0 12px; color: #fbd38d; font-size: 1.05rem; border-bottom: 1px solid #4a5568; padding-bottom: 8px; }
     label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; color: #e2e8f0; }
     input, textarea { width: 100%; padding: 11px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #4a5568; background: #1f2937; color: #fff; font-size: 0.95rem; }
@@ -32,7 +32,28 @@
     .btn-danger { background: #c53030; }
     .btn-small { background: none; border: 1px solid #718096; color: #cbd5e0; border-radius: 6px; padding: 5px 10px; font-size: 0.8rem; cursor: pointer; }
 
+    /* アカウント種別切替タブ */
+    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .role-tab {
+      padding: 10px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #4a5568;
+      background: #1f2937;
+      color: #cbd5e0;
+      font-size: 0.84rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.3;
+    }
+    .role-tab.active-op { background: #7c2d12; border-color: #ff9800; color: #fff; }
+    .role-tab.active-sys { background: #1e3a8a; border-color: #63b3ed; color: #fff; }
+    .role-tab-sub { display: block; font-size: 0.7rem; font-weight: normal; color: #e2e8f0; margin-top: 2px; opacity: 0.85; }
+
     .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.85rem; background: #1f2937; padding: 10px 12px; border-radius: 8px; }
+    .role-badge-op { color: #fbd38d; font-weight: bold; }
+    .role-badge-sys { color: #90cdf4; font-weight: bold; }
+
     .stat-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .stat-card { background: #1f2937; padding: 10px 6px; border-radius: 8px; text-align: center; }
     .stat-num { font-size: 1.2rem; font-weight: bold; color: #ff9800; }
@@ -54,7 +75,6 @@
     .map-status-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
     .map-status-row a { color: #63b3ed; text-decoration: underline; font-weight: bold; }
 
-    /* オープンチャット通知文ワンタップコピーボックス */
     .notify-box {
       background: #173026;
       border: 1.5px solid #06C755;
@@ -85,6 +105,7 @@
     }
 
     .sub-box { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-top: 12px; }
+    .sys-only-box { background: #172554; border: 1.5px solid #63b3ed; border-radius: 8px; padding: 12px; margin-top: 14px; display: none; }
     .preview-img { width: 100%; max-height: 280px; object-fit: contain; border-radius: 6px; border: 1px solid #4a5568; background: #111827; margin-bottom: 10px; display: none; }
 
     .toast { background: #22543d; border: 1px solid #48bb78; color: #c6f6d5; padding: 12px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 14px; display: none; }
@@ -108,60 +129,70 @@
     <div>管理システム確認中...</div>
   </div>
 
-  <!-- 初回セットアップ画面 -->
-  <div id="setupSection" class="card" style="display:none;">
+  <!-- 認証／初回セットアップ共通画面（2アカウント切替対応） -->
+  <div id="authSection" class="card" style="display:none;">
     <div class="logo-wrap"><img src="icon.png" class="logo-img" onerror="this.style.display='none'"></div>
-    <h1>管理者 初期セットアップ</h1>
-    <div id="setupEventName" class="sub-title">山谷ハロウィンウォーク</div>
-    <div class="note" style="color:#fbd38d;">
-      管理者情報が未設定です。新しいパスワードと2段階認証用のメールアドレスを登録してください。
+    <h1 id="authTitle">運営管理メニュー</h1>
+    <div id="authEventName" class="sub-title">山谷ハロウィンウォーク</div>
+
+    <!-- アカウント種別タブ -->
+    <div class="role-tabs">
+      <button type="button" id="tabRoleOperator" class="role-tab active-op" onclick="selectAuthRole('operator')">
+        🎃 イベント運営者
+        <span id="tabSubOperator" class="role-tab-sub">日々のイベント運営</span>
+      </button>
+      <button type="button" id="tabRoleSysAdmin" class="role-tab" onclick="selectAuthRole('sysadmin')">
+        🛠️ システム管理者
+        <span id="tabSubSysAdmin" class="role-tab-sub">保守・引き継ぎ管理</span>
+      </button>
     </div>
 
-    <div id="setupStep1">
-      <label>新しい管理者パスワード（4文字以上）</label>
-      <input type="password" id="setupPass1" placeholder="パスワードを入力">
+    <!-- 初回セットアップフォーム（選択ロールが未設定時） -->
+    <div id="setupPanel" style="display:none;">
+      <div id="setupRoleNotice" class="note" style="color:#fbd38d;"></div>
 
-      <label>新しい管理者パスワード（確認用）</label>
-      <input type="password" id="setupPass2" placeholder="もう一度入力">
+      <div id="setupStep1">
+        <label>新しいパスワード（4文字以上）</label>
+        <input type="password" id="setupPass1" placeholder="パスワードを入力">
 
-      <label>認証コード受信メールアドレス</label>
-      <input type="email" id="setupEmail" placeholder="example@gmail.com">
+        <label>新しいパスワード（確認用）</label>
+        <input type="password" id="setupPass2" placeholder="もう一度入力">
 
-      <button id="sendSetupBtn" class="btn" onclick="sendSetupCode()">確認コードをメール送信する</button>
+        <label>2段階認証コード受信メールアドレス</label>
+        <input type="email" id="setupEmail" placeholder="example@gmail.com">
+
+        <button id="sendSetupBtn" class="btn" onclick="sendSetupCode()">確認コードをメール送信する</button>
+      </div>
+
+      <div id="setupStep2" style="display:none;">
+        <div class="note" style="color:#68d391;">メールに届いた6桁の確認コードを入力してください（有効期限10分）。</div>
+        <label>6桁の確認コード</label>
+        <input type="tel" id="setupCodeInput" inputmode="numeric" maxlength="6" placeholder="123456">
+        <button id="verifySetupBtn" class="btn" onclick="verifySetupCode()">認証して初期設定を完了する</button>
+        <button class="btn btn-sub" onclick="resetSetupForm()">入力をやり直す</button>
+      </div>
+
+      <div id="setupMsg" class="msg-error"></div>
     </div>
 
-    <div id="setupStep2" style="display:none;">
-      <div class="note" style="color:#68d391;">メールに届いた6桁の確認コードを入力してください（有効期限10分）。</div>
-      <label>6桁の確認コード</label>
-      <input type="tel" id="setupCodeInput" inputmode="numeric" maxlength="6" placeholder="123456">
-      <button id="verifySetupBtn" class="btn" onclick="verifySetupCode()">認証して初期設定を完了する</button>
-      <button class="btn btn-sub" onclick="resetSetupForm()">入力をやり直す</button>
+    <!-- 通常ログインフォーム（選択ロールが設定済み時） -->
+    <div id="loginPanel" style="display:none;">
+      <div id="loginStep1">
+        <label id="loginPassLabel">パスワード</label>
+        <input type="password" id="adminPassInput" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter') doAdminLogin()">
+        <button id="loginBtn" class="btn" onclick="doAdminLogin()">ログインする</button>
+      </div>
+
+      <div id="loginStep2" style="display:none;">
+        <div id="twoFaInfo" class="note" style="color:#68d391;"></div>
+        <label>6桁の認証コード</label>
+        <input type="tel" id="twoFaCodeInput" inputmode="numeric" maxlength="6" placeholder="123456" onkeydown="if(event.key==='Enter') verifyTwoFaCode()">
+        <button id="verify2faBtn" class="btn" onclick="verifyTwoFaCode()">コードを認証してログイン</button>
+        <button class="btn btn-sub" onclick="backToLoginStep1()">パスワード入力に戻る</button>
+      </div>
+
+      <div id="loginMsg" class="msg-error"></div>
     </div>
-
-    <div id="setupMsg" class="msg-error"></div>
-  </div>
-
-  <!-- 通常ログイン画面 -->
-  <div id="loginSection" class="card" style="display:none;">
-    <div class="logo-wrap"><img src="icon.png" class="logo-img" onerror="this.style.display='none'"></div>
-    <h1>運営管理メニュー</h1>
-    <div id="loginEventName" class="sub-title">山谷ハロウィンウォーク 管理者専用</div>
-
-    <div id="loginStep1">
-      <label>管理者パスワード</label>
-      <input type="password" id="adminPassInput" placeholder="パスワードを入力" onkeydown="if(event.key==='Enter') doAdminLogin()">
-      <button id="loginBtn" class="btn" onclick="doAdminLogin()">ログインする</button>
-    </div>
-
-    <div id="loginStep2" style="display:none;">
-      <div id="twoFaInfo" class="note" style="color:#68d391;"></div>
-      <label>6桁の認証コード</label>
-      <input type="tel" id="twoFaCodeInput" inputmode="numeric" maxlength="6" placeholder="123456" onkeydown="if(event.key==='Enter') verifyTwoFaCode()">
-      <button id="verify2faBtn" class="btn" onclick="verifyTwoFaCode()">コードを認証してログイン</button>
-      <button class="btn btn-sub" onclick="backToLoginStep1()">パスワード入力に戻る</button>
-    </div>
-
-    <div id="loginMsg" class="msg-error"></div>
 
     <div style="text-align:center; margin-top:16px;">
       <a href="./" style="color:#fbd38d; font-size:0.85rem;">← 参加者用トップページへ戻る</a>
@@ -171,7 +202,7 @@
   <!-- 管理ダッシュボード -->
   <div id="dashboardSection" style="display:none;">
     <div class="header-bar">
-      <span style="color:#fbd38d; font-weight:bold;">🎃 管理者モード</span>
+      <span id="activeRoleBadge" class="role-badge-op">🎃 イベント運営者モード</span>
       <div>
         <button class="btn-small" onclick="refreshDashboard()">更新</button>
         <button class="btn-small" onclick="adminLogout()">ログアウト</button>
@@ -250,7 +281,7 @@
       </div>
     </div>
 
-    <!-- 3. イベント基本設定の編集（カレンダー期限23:59固定・オープンチャット設定含む） -->
+    <!-- 3. イベント基本設定の編集 -->
     <div class="card">
       <h2>３．イベント基本設定の編集</h2>
       <div class="note">スプレッドシートを直接開かずに、公開ページに表示される基本情報のみ更新できます。</div>
@@ -300,7 +331,6 @@
         </div>
       </div>
 
-      <!-- 散策経路地図の画像アップロード＆更新 -->
       <div class="sub-box">
         <div style="font-weight:bold; font-size:0.9rem; color:#fbd38d; margin-bottom:6px;">🚶 散策経路地図の画像を更新</div>
         <div class="note">PNG/JPG画像を選択すると、Googleドライブへ「散策地図YYYYMMDDhhmmss.png」として保存し、参加者ページの地図を自動更新します。</div>
@@ -310,7 +340,6 @@
         <div id="routeMapMsg" class="msg-error"></div>
       </div>
 
-      <!-- 不正登録削除専用画面への導線（作業ミス防止のため分離） -->
       <div class="danger-zone" style="margin-top:14px;">
         <div style="font-size:0.84rem; color:#feb2b2; font-weight:bold; margin-bottom:4px;">🛡️ 不正登録の削除・トークン無効化（専用画面）</div>
         <div class="note" style="margin-bottom:8px;">なりすましや誤登録を削除して専用URLを無効化します（誤操作防止のためステータス編集とは別画面です）。</div>
@@ -318,7 +347,7 @@
       </div>
     </div>
 
-    <!-- 5. 掲示板管理（運営お知らせ投稿・URL自動リンク化・モデレーション） -->
+    <!-- 5. 掲示板管理 -->
     <div class="card">
       <h2>５．当日連絡掲示板の管理</h2>
       <label>運営からのお知らせ投稿（マイページ最上部に常時固定表示・URL自動リンク化対応）</label>
@@ -330,7 +359,7 @@
       <div id="adminBoardModList"></div>
     </div>
 
-    <!-- 6. 年次アーカイブ＆リセット（シート名指定＋重複時4文字乱数自動付与） -->
+    <!-- 6. 年次アーカイブ＆リセット -->
     <div class="card">
       <h2>６．年次アーカイブと新年度初期化</h2>
       <div class="danger-zone">
@@ -349,17 +378,17 @@
       </div>
     </div>
 
-    <!-- 7. 管理者セキュリティ設定 -->
+    <!-- 7. セキュリティ設定（ロール別＋システム管理者専用の運営者リセット機能） -->
     <div class="card">
-      <h2>７．管理者セキュリティ設定</h2>
+      <h2 id="secHeaderTitle">７．アカウント・セキュリティ設定</h2>
       <div id="dispAdminEmail" class="note" style="margin-bottom:4px;"></div>
       <div id="dispSystemFrom" class="note" style="color:#fbd38d;"></div>
 
-      <!-- メールアドレス変更 -->
-      <button class="btn btn-sub" onclick="toggleEmailForm()">管理者メールアドレスを変更する</button>
+      <!-- 自身のメールアドレス変更 -->
+      <button class="btn btn-sub" onclick="toggleEmailForm()">このアカウントのメールアドレスを変更する</button>
       <div id="emailChangeWrap" class="sub-box" style="display:none; margin-bottom:12px;">
         <div id="emailChangeStep1">
-          <label for="newAdminEmail">新しい管理者メールアドレス</label>
+          <label for="newAdminEmail">新しいメールアドレス</label>
           <input type="email" id="newAdminEmail" placeholder="new-admin@gmail.com">
           <button id="reqEmailChangeBtn" class="btn" onclick="submitRequestEmailChange()">確認ID付きメールを送信する</button>
         </div>
@@ -374,8 +403,8 @@
         <div id="emailChangeMsg" class="msg-error"></div>
       </div>
 
-      <!-- パスワード変更 -->
-      <button class="btn btn-sub" onclick="togglePassForm()">管理者パスワードを変更する</button>
+      <!-- 自身のパスワード変更 -->
+      <button class="btn btn-sub" onclick="togglePassForm()">このアカウントのパスワードを変更する</button>
       <div id="passChangeWrap" class="sub-box" style="display:none;">
         <label>新しいパスワード（4文字以上）</label>
         <input type="password" id="newPass1" placeholder="新しいパスワード">
@@ -384,16 +413,31 @@
         <button id="savePassBtn" class="btn" onclick="submitChangePassword()">新しいパスワードを保存する</button>
         <div id="passChangeMsg" class="msg-error"></div>
       </div>
+
+      <!-- システム管理者専用：イベント運営者の引き継ぎリセット -->
+      <div id="sysOnlyOperatorBox" class="sys-only-box">
+        <div style="font-weight:bold; color:#90cdf4; font-size:0.9rem; margin-bottom:6px;">🛠️ イベント運営者アカウントの引き継ぎ管理（システム管理者専用）</div>
+        <div id="dispOperatorStatus" class="note" style="color:#e2e8f0; margin-bottom:10px;"></div>
+        <button id="resetOperatorBtn" class="btn btn-danger" style="margin-bottom:0;" onclick="runResetOperatorAuth()">🔄 イベント運営者の認証情報を初期化（引き継ぎ用）</button>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
+  // ⚠️ 現在正常に動作している GAS WebアプリURL（/exec）へ書き換えてください
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_f8vuCGQwmsg8N9CcItGBMe1YVWSkhCP5ubdoK8CM4xGxx8yk3RAgIJDBGNu4vI4C/exec';
   const ADMIN_HASH_SALT = 'hw_sanya_admin_salt_2027';
   const SESSION_HASH_KEY = 'hw_sanya_admin_hash_v1';
+  const SESSION_ROLE_KEY = 'hw_sanya_admin_role_v1';
   const SHARED_HASH_KEY = 'hw_admin_hash';
-  const DEVICE_TOKEN_KEY = 'hw_sanya_admin_device_v1';
+
+  let currentAuthRole = 'operator'; // 'operator' | 'sysadmin'
+  let authStatusState = {
+    eventName: '山谷ハロウィンウォーク',
+    needsOperatorSetup: false,
+    needsSysAdminSetup: false
+  };
 
   let pendingLoginHash = '';
   let pendingRouteMapBase64 = '';
@@ -401,13 +445,25 @@
   let lastDashboard = null;
   let currentNotifyText = '';
 
-  function syncAdminSessionHash(hash) {
+  function getDeviceTokenKey(role) {
+    return role === 'sysadmin' ? 'hw_sanya_admin_device_sysadmin_v2' : 'hw_sanya_admin_device_operator_v2';
+  }
+
+  function getRoleLabel(role) {
+    return role === 'sysadmin' ? 'システム管理者' : 'イベント運営者';
+  }
+
+  function syncAdminSession(hash, role) {
     if (hash) {
+      const r = role === 'sysadmin' ? 'sysadmin' : 'operator';
       sessionStorage.setItem(SESSION_HASH_KEY, hash);
       sessionStorage.setItem(SHARED_HASH_KEY, hash);
+      sessionStorage.setItem(SESSION_ROLE_KEY, r);
+      currentAuthRole = r;
     } else {
       sessionStorage.removeItem(SESSION_HASH_KEY);
       sessionStorage.removeItem(SHARED_HASH_KEY);
+      sessionStorage.removeItem(SESSION_ROLE_KEY);
     }
   }
 
@@ -415,38 +471,81 @@
     try {
       const status = await postAdmin({ action: 'adminCheckStatus' });
       if (status.success) {
-        document.getElementById('setupEventName').innerText = status.eventName;
-        document.getElementById('loginEventName').innerText = status.eventName + ' 管理者専用';
-
-        if (status.needsSetup) {
-          syncAdminSessionHash('');
-          showSection('setupSection');
-          return;
-        }
+        authStatusState.eventName = status.eventName || '山谷ハロウィンウォーク';
+        authStatusState.needsOperatorSetup = Boolean(status.needsOperatorSetup);
+        authStatusState.needsSysAdminSetup = Boolean(status.needsSysAdminSetup);
+        document.getElementById('authEventName').innerText = authStatusState.eventName;
       }
 
       const savedHash = sessionStorage.getItem(SESSION_HASH_KEY);
-      const deviceToken = localStorage.getItem(DEVICE_TOKEN_KEY) || '';
+      const savedRole = sessionStorage.getItem(SESSION_ROLE_KEY) === 'sysadmin' ? 'sysadmin' : 'operator';
+      const deviceToken = localStorage.getItem(getDeviceTokenKey(savedRole)) || '';
+
       if (savedHash) {
-        const data = await postAdmin({ action: 'adminLogin', passwordHash: savedHash, deviceToken: deviceToken });
+        const data = await postAdmin({
+          action: 'adminLogin',
+          role: savedRole,
+          passwordHash: savedHash,
+          deviceToken: deviceToken
+        });
         if (data.success && !data.require2FA) {
-          syncAdminSessionHash(savedHash);
+          syncAdminSession(savedHash, savedRole);
           renderDashboard(data.dashboard);
           showSection('dashboardSection');
           return;
         }
       }
-      showSection('loginSection');
+
+      const defaultRole = savedRole || 'operator';
+      selectAuthRole(defaultRole);
+      showSection('authSection');
     } catch (e) {
-      showSection('loginSection');
+      selectAuthRole('operator');
+      showSection('authSection');
       document.getElementById('loginMsg').innerText = e.message;
     }
   };
 
   function showSection(id) {
-    ['loadingSection', 'setupSection', 'loginSection', 'dashboardSection'].forEach(sec => {
+    ['loadingSection', 'authSection', 'dashboardSection'].forEach(sec => {
       document.getElementById(sec).style.display = (sec === id) ? 'block' : 'none';
     });
+  }
+
+  function selectAuthRole(role) {
+    currentAuthRole = (role === 'sysadmin') ? 'sysadmin' : 'operator';
+    pendingLoginHash = '';
+
+    const tabOp = document.getElementById('tabRoleOperator');
+    const tabSys = document.getElementById('tabRoleSysAdmin');
+    tabOp.className = 'role-tab' + (currentAuthRole === 'operator' ? ' active-op' : '');
+    tabSys.className = 'role-tab' + (currentAuthRole === 'sysadmin' ? ' active-sys' : '');
+
+    document.getElementById('tabSubOperator').innerText = authStatusState.needsOperatorSetup ? '未設定（初回登録可）' : '日々のイベント運営';
+    document.getElementById('tabSubSysAdmin').innerText = authStatusState.needsSysAdminSetup ? '未設定（初回登録可）' : '保守・引き継ぎ管理';
+
+    const needsSetupForRole = (currentAuthRole === 'sysadmin')
+      ? authStatusState.needsSysAdminSetup
+      : authStatusState.needsOperatorSetup;
+
+    const label = getRoleLabel(currentAuthRole);
+    document.getElementById('setupMsg').innerText = '';
+    document.getElementById('loginMsg').innerText = '';
+    resetSetupForm();
+    backToLoginStep1();
+
+    if (needsSetupForRole) {
+      document.getElementById('authTitle').innerText = `${label} 初期セットアップ`;
+      document.getElementById('setupRoleNotice').innerText =
+        `${label}アカウントが未設定です。新しいパスワードと2段階認証用のメールアドレスを登録してください。`;
+      document.getElementById('setupPanel').style.display = 'block';
+      document.getElementById('loginPanel').style.display = 'none';
+    } else {
+      document.getElementById('authTitle').innerText = `${label} ログイン`;
+      document.getElementById('loginPassLabel').innerText = `${label}パスワード`;
+      document.getElementById('setupPanel').style.display = 'none';
+      document.getElementById('loginPanel').style.display = 'block';
+    }
   }
 
   function escapeHtml(str) {
@@ -458,7 +557,6 @@
       .replace(/'/g, '&#039;');
   }
 
-  // 安全にHTMLエスケープした上でURLのみ別タブリンク化
   function linkifyText(str) {
     const escaped = escapeHtml(str);
     return escaped.replace(/(https?:\/\/[^\s<>"'）)]+)/g, function(url) {
@@ -485,6 +583,13 @@
     } catch (e) {
       throw new Error('通信エラー: ' + text.replace(/<[^>]*>/g, '').slice(0, 80));
     }
+  }
+
+  function getAuthPayloadBase() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
+    const role = sessionStorage.getItem(SESSION_ROLE_KEY) === 'sysadmin' ? 'sysadmin' : 'operator';
+    if (!hash) return null;
+    return { passwordHash: hash, role: role };
   }
 
   // ==========================================
@@ -525,7 +630,7 @@
   }
 
   // ==========================================
-  // 初回セットアップ処理
+  // 初回セットアップ処理（選択中ロール向け）
   // ==========================================
   async function sendSetupCode() {
     const p1 = document.getElementById('setupPass1').value.trim();
@@ -545,6 +650,7 @@
       const hash = await createAdminHash(p1);
       const data = await postAdmin({
         action: 'adminSendSetupCode',
+        role: currentAuthRole,
         newPasswordHash: hash,
         email: email
       });
@@ -573,15 +679,20 @@
     msg.innerText = '認証中...';
 
     try {
-      const data = await postAdmin({ action: 'adminVerifySetup', code: code });
+      const data = await postAdmin({
+        action: 'adminVerifySetup',
+        role: currentAuthRole,
+        code: code
+      });
       if (!data.success) {
         msg.innerText = data.message;
         btn.disabled = false;
         return;
       }
 
-      syncAdminSessionHash(data.passwordHash);
-      if (data.deviceToken) localStorage.setItem(DEVICE_TOKEN_KEY, data.deviceToken);
+      const role = data.role || currentAuthRole;
+      syncAdminSession(data.passwordHash, role);
+      if (data.deviceToken) localStorage.setItem(getDeviceTokenKey(role), data.deviceToken);
       renderDashboard(data.dashboard);
       showSection('dashboardSection');
       showToast(data.message);
@@ -595,11 +706,12 @@
     document.getElementById('setupStep2').style.display = 'none';
     document.getElementById('setupStep1').style.display = 'block';
     document.getElementById('sendSetupBtn').disabled = false;
+    document.getElementById('verifySetupBtn').disabled = false;
     document.getElementById('setupMsg').innerText = '';
   }
 
   // ==========================================
-  // 通常ログイン＆2段階認証
+  // 通常ログイン＆2段階認証（選択中ロール向け）
   // ==========================================
   async function doAdminLogin() {
     const pass = document.getElementById('adminPassInput').value.trim();
@@ -613,9 +725,10 @@
 
     try {
       const hash = await createAdminHash(pass);
-      const deviceToken = localStorage.getItem(DEVICE_TOKEN_KEY) || '';
+      const deviceToken = localStorage.getItem(getDeviceTokenKey(currentAuthRole)) || '';
       const data = await postAdmin({
         action: 'adminLogin',
+        role: currentAuthRole,
         passwordHash: hash,
         deviceToken: deviceToken
       });
@@ -636,7 +749,7 @@
         return;
       }
 
-      syncAdminSessionHash(hash);
+      syncAdminSession(hash, currentAuthRole);
       renderDashboard(data.dashboard);
       showSection('dashboardSection');
     } catch (e) {
@@ -658,6 +771,7 @@
     try {
       const data = await postAdmin({
         action: 'adminVerify2FA',
+        role: currentAuthRole,
         passwordHash: pendingLoginHash,
         code: code
       });
@@ -668,8 +782,9 @@
         return;
       }
 
-      syncAdminSessionHash(pendingLoginHash);
-      if (data.deviceToken) localStorage.setItem(DEVICE_TOKEN_KEY, data.deviceToken);
+      const role = data.role || currentAuthRole;
+      syncAdminSession(pendingLoginHash, role);
+      if (data.deviceToken) localStorage.setItem(getDeviceTokenKey(role), data.deviceToken);
       renderDashboard(data.dashboard);
       showSection('dashboardSection');
       showToast(data.message);
@@ -683,6 +798,8 @@
     pendingLoginHash = '';
     document.getElementById('loginStep2').style.display = 'none';
     document.getElementById('loginStep1').style.display = 'block';
+    document.getElementById('loginBtn').disabled = false;
+    document.getElementById('verify2faBtn').disabled = false;
     document.getElementById('loginMsg').innerText = '';
   }
 
@@ -691,6 +808,14 @@
   // ==========================================
   function renderDashboard(d) {
     lastDashboard = d;
+    const isSys = (d.role === 'sysadmin');
+
+    const badge = document.getElementById('activeRoleBadge');
+    badge.innerText = isSys ? '🛠️ システム管理者モード' : '🎃 イベント運営者モード';
+    badge.className = isSys ? 'role-badge-sys' : 'role-badge-op';
+
+    document.getElementById('secHeaderTitle').innerText = `７．${d.roleLabel || getRoleLabel(d.role)} セキュリティ設定`;
+
     document.getElementById('evName').innerText = d.eventName;
     document.getElementById('evDate').innerText = d.eventDate;
 
@@ -703,7 +828,6 @@
     document.getElementById('stDeadline').innerText =
       d.deadlineText ? `申込・変更期限：${d.deadlineText}（${d.isExpired ? '期限経過・自動受付終了' : '期限内'}）` : '申込・変更期限：設定なし';
 
-    // 基本設定フォームへ現在値を反映
     document.getElementById('cfgEventName').value = d.eventName || '';
     document.getElementById('cfgEventDate').value = d.eventDate || '';
     document.getElementById('cfgDeadlineDate').value = d.deadlineDate || '';
@@ -711,12 +835,10 @@
     document.getElementById('cfgLineUrl').value = d.lineUrl || '';
     document.getElementById('cfgLinePasscode').value = d.linePasscode || '';
 
-    // 受付ステータスチップ
     document.getElementById('stBtnPrep').className = 'status-chip' + (d.receptionStatus === '準備中' ? ' active' : '');
     document.getElementById('stBtnOpen').className = 'status-chip' + (d.receptionStatus === '受付中' ? ' active' : '');
     document.getElementById('stBtnClosed').className = 'status-chip' + (d.receptionStatus === '受付終了' ? ' active' : '');
 
-    // 公開フラグ
     const bGroup = document.getElementById('badgeGroup');
     bGroup.innerText = d.isGroupPublished ? 'ON（公開中）' : 'OFF';
     bGroup.className = d.isGroupPublished ? 'badge-on' : 'badge-off';
@@ -729,7 +851,6 @@
     bBoard.innerText = d.isBoardPublished ? 'ON（公開中）' : 'OFF';
     bBoard.className = d.isBoardPublished ? 'badge-on' : 'badge-off';
 
-    // マップURL登録状況
     const spotMapEl = document.getElementById('dashSpotMapStatus');
     const routeMapEl = document.getElementById('dashRouteMapStatus');
     spotMapEl.innerHTML = d.spotMapUrl
@@ -744,8 +865,21 @@
     if (!archInput.value.trim()) {
       archInput.value = d.nextArchiveSheetName || '';
     }
+
     document.getElementById('dispAdminEmail').innerText = `現在の2段階認証メール通知先：${d.adminEmailMasked}`;
     document.getElementById('dispSystemFrom').innerText = `送信元（FROM）設定：${d.systemFromEmail || 'halloweenwalk.sanya+notify@gmail.com'}`;
+
+    // システム管理者専用：イベント運営者リセットボックスの表示切替
+    const sysBox = document.getElementById('sysOnlyOperatorBox');
+    if (isSys) {
+      sysBox.style.display = 'block';
+      document.getElementById('dispOperatorStatus').innerText = d.operatorConfigured
+        ? `イベント運営者の状態：設定済み（通知先：${d.operatorEmailMasked}）\n次期担当者へ引き継ぐ際に初期化を実行してください。`
+        : 'イベント運営者の状態：未設定（初回セットアップ待ち）';
+      document.getElementById('resetOperatorBtn').disabled = !d.operatorConfigured;
+    } else {
+      sysBox.style.display = 'none';
+    }
 
     const archBtn = document.getElementById('archiveBtn');
     const archWarn = document.getElementById('archNotConfigured');
@@ -760,12 +894,34 @@
     renderBoardModeration(d.board);
   }
 
-  // ==========================================
-  // 基本設定の更新
-  // ==========================================
+  async function runResetOperatorAuth() {
+    const auth = getAuthPayloadBase();
+    if (!auth || auth.role !== 'sysadmin') return;
+
+    if (!confirm('イベント運営者アカウントのパスワード・メールアドレス・記憶済み端末を初期化します。\n（※あなたのシステム管理者アカウントは影響を受けません）\n\n引き継ぎ用の初期化を実行してよろしいですか？')) {
+      return;
+    }
+
+    const btn = document.getElementById('resetOperatorBtn');
+    btn.disabled = true;
+    try {
+      const data = await postAdmin(Object.assign({ action: 'adminResetOperatorAuth' }, auth));
+      if (!data.success) {
+        alert(data.message);
+        btn.disabled = false;
+        return;
+      }
+      renderDashboard(data.dashboard);
+      showToast(data.message);
+    } catch (e) {
+      alert(e.message);
+      btn.disabled = false;
+    }
+  }
+
   async function submitBasicConfig() {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
 
     const eventName = document.getElementById('cfgEventName').value.trim();
     const eventDate = document.getElementById('cfgEventDate').value.trim();
@@ -794,16 +950,15 @@
     msg.innerText = '';
 
     try {
-      const data = await postAdmin({
+      const data = await postAdmin(Object.assign({
         action: 'adminUpdateBasicConfig',
-        passwordHash: hash,
         eventName: eventName,
         eventDate: eventDate,
         deadlineDate: deadlineDate,
         paypayUrl: paypayUrl,
         lineUrl: lineUrl,
         linePasscode: linePasscode
-      });
+      }, auth));
       if (!data.success) {
         msg.innerText = data.message;
         return;
@@ -818,9 +973,6 @@
     }
   }
 
-  // ==========================================
-  // 散策経路地図画像の選択＆アップロード更新
-  // ==========================================
   function onRouteMapFileSelected(inputEl) {
     const file = inputEl.files && inputEl.files[0];
     const preview = document.getElementById('routeMapPreview');
@@ -870,8 +1022,8 @@
   }
 
   async function submitRouteMapUpload() {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash || !pendingRouteMapBase64) return;
+    const auth = getAuthPayloadBase();
+    if (!auth || !pendingRouteMapBase64) return;
 
     if (!confirm('選択した画像をGoogleドライブへ保存し、参加者ページの「散策経路地図」を更新しますか？')) return;
 
@@ -882,11 +1034,10 @@
     msg.innerText = '';
 
     try {
-      const data = await postAdmin({
+      const data = await postAdmin(Object.assign({
         action: 'adminUploadRouteMap',
-        passwordHash: hash,
         imageBase64: pendingRouteMapBase64
-      });
+      }, auth));
       if (!data.success) {
         msg.innerText = data.message;
         btn.disabled = false;
@@ -911,9 +1062,6 @@
     }
   }
 
-  // ==========================================
-  // 管理者メールアドレス変更（確認ID＋確認コード認証）
-  // ==========================================
   function toggleEmailForm() {
     const wrap = document.getElementById('emailChangeWrap');
     wrap.style.display = (wrap.style.display === 'none') ? 'block' : 'none';
@@ -929,8 +1077,8 @@
   }
 
   async function submitRequestEmailChange() {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
 
     const newEmail = document.getElementById('newAdminEmail').value.trim();
     const msg = document.getElementById('emailChangeMsg');
@@ -945,11 +1093,10 @@
     msg.innerText = '確認メールを送信中...';
 
     try {
-      const data = await postAdmin({
+      const data = await postAdmin(Object.assign({
         action: 'adminRequestEmailChange',
-        passwordHash: hash,
         newEmail: newEmail
-      });
+      }, auth));
       if (!data.success) {
         msg.innerText = data.message;
         btn.disabled = false;
@@ -968,8 +1115,8 @@
   }
 
   async function submitVerifyEmailChange() {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
 
     const code = document.getElementById('emailChangeCode').value.trim();
     const msg = document.getElementById('emailChangeMsg');
@@ -984,12 +1131,11 @@
     msg.innerText = '認証中...';
 
     try {
-      const data = await postAdmin({
+      const data = await postAdmin(Object.assign({
         action: 'adminVerifyEmailChange',
-        passwordHash: hash,
         requestId: pendingEmailRequestId,
         code: code
-      });
+      }, auth));
       if (!data.success) {
         msg.innerText = data.message;
         btn.disabled = false;
@@ -1056,9 +1202,9 @@
   }
 
   async function refreshDashboard() {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
-    const data = await postAdmin({ action: 'adminGetDashboard', passwordHash: hash });
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
+    const data = await postAdmin(Object.assign({ action: 'adminGetDashboard' }, auth));
     if (data.success) {
       renderDashboard(data.dashboard);
       showToast(data.message);
@@ -1068,11 +1214,11 @@
   }
 
   async function setReceptionStatus(status) {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
     if (!confirm(`受付ステータスを「${status}」に変更しますか？`)) return;
 
-    const data = await postAdmin({ action: 'adminSetReceptionStatus', passwordHash: hash, status: status });
+    const data = await postAdmin(Object.assign({ action: 'adminSetReceptionStatus', status: status }, auth));
     if (data.success) {
       renderDashboard(data.dashboard);
       showToast(data.message);
@@ -1082,11 +1228,11 @@
   }
 
   async function toggleFlag(flagKey) {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
     if (!confirm(`「${flagKey}」の公開状態を切り替えますか？`)) return;
 
-    const data = await postAdmin({ action: 'adminToggleFlag', passwordHash: hash, flagKey: flagKey });
+    const data = await postAdmin(Object.assign({ action: 'adminToggleFlag', flagKey: flagKey }, auth));
     if (data.success) {
       renderDashboard(data.dashboard);
       showToast(data.message);
@@ -1104,8 +1250,8 @@
   }
 
   async function submitAdminAnnouncement() {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
 
     const title = document.getElementById('adminBoardTitle').value.trim();
     const body = document.getElementById('adminBoardBody').value.trim();
@@ -1119,12 +1265,11 @@
     btn.innerText = '投稿中...';
 
     try {
-      const data = await postAdmin({
+      const data = await postAdmin(Object.assign({
         action: 'adminPostBoard',
-        passwordHash: hash,
         title: title,
         body: body
-      });
+      }, auth));
       if (!data.success) {
         alert(data.message);
         return;
@@ -1141,11 +1286,11 @@
   }
 
   async function toggleBoardPostVis(postId) {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
     if (!confirm('この投稿の表示／非表示を切り替えますか？')) return;
 
-    const data = await postAdmin({ action: 'adminToggleBoardPost', passwordHash: hash, postId: postId });
+    const data = await postAdmin(Object.assign({ action: 'adminToggleBoardPost', postId: postId }, auth));
     if (data.success) {
       renderDashboard(data.dashboard);
       showToast(data.message);
@@ -1155,8 +1300,8 @@
   }
 
   async function runArchiveAndReset() {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
 
     const count = document.getElementById('archRowCount').innerText;
     const sheetName = document.getElementById('archSheetNameInput').value.trim();
@@ -1174,11 +1319,10 @@
     btn.innerText = 'アーカイブ処理中...';
 
     try {
-      const data = await postAdmin({
+      const data = await postAdmin(Object.assign({
         action: 'adminArchiveAndReset',
-        passwordHash: hash,
         archiveSheetName: sheetName
-      });
+      }, auth));
       if (data.success) {
         document.getElementById('archSheetNameInput').value = '';
         renderDashboard(data.dashboard);
@@ -1199,8 +1343,8 @@
   }
 
   async function submitChangePassword() {
-    const hash = sessionStorage.getItem(SESSION_HASH_KEY);
-    if (!hash) return;
+    const auth = getAuthPayloadBase();
+    if (!auth) return;
 
     const p1 = document.getElementById('newPass1').value.trim();
     const p2 = document.getElementById('newPass2').value.trim();
@@ -1215,18 +1359,17 @@
 
     try {
       const newHash = await createAdminHash(p1);
-      const data = await postAdmin({
+      const data = await postAdmin(Object.assign({
         action: 'adminChangePassword',
-        passwordHash: hash,
         newPasswordHash: newHash
-      });
+      }, auth));
 
       if (!data.success) {
         msg.innerText = data.message;
         return;
       }
 
-      syncAdminSessionHash(data.newPasswordHash);
+      syncAdminSession(data.newPasswordHash, auth.role);
       document.getElementById('newPass1').value = '';
       document.getElementById('newPass2').value = '';
       document.getElementById('passChangeWrap').style.display = 'none';
@@ -1240,7 +1383,7 @@
   }
 
   function adminLogout() {
-    syncAdminSessionHash('');
+    syncAdminSession('', '');
     location.reload();
   }
 </script>
