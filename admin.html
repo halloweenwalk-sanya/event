@@ -359,9 +359,9 @@
       <div id="adminBoardModList"></div>
     </div>
 
-    <!-- 6. 年次アーカイブ＆リセット -->
-    <div class="card">
-      <h2>６．年次アーカイブと新年度初期化</h2>
+    <!-- 6. 年次アーカイブ＆リセット（システム管理者専用） -->
+    <div id="archiveSectionCard" class="card" style="display:none;">
+      <h2>６．年次アーカイブと新年度初期化（システム管理者専用）</h2>
       <div class="danger-zone">
         <div style="font-size:0.85rem; color:#feb2b2; font-weight:bold; margin-bottom:6px;">⚠️ イベント終了後の年次切り替え操作</div>
         <div class="note" style="color:#e2e8f0;">
@@ -380,7 +380,7 @@
 
     <!-- 7. セキュリティ設定（ロール別＋システム管理者専用の運営者リセット機能） -->
     <div class="card">
-      <h2 id="secHeaderTitle">７．アカウント・セキュリティ設定</h2>
+      <h2 id="secHeaderTitle">６．アカウント・セキュリティ設定</h2>
       <div id="dispAdminEmail" class="note" style="margin-bottom:4px;"></div>
       <div id="dispSystemFrom" class="note" style="color:#fbd38d;"></div>
 
@@ -814,7 +814,10 @@
     badge.innerText = isSys ? '🛠️ システム管理者モード' : '🎃 イベント運営者モード';
     badge.className = isSys ? 'role-badge-sys' : 'role-badge-op';
 
-    document.getElementById('secHeaderTitle').innerText = `７．${d.roleLabel || getRoleLabel(d.role)} セキュリティ設定`;
+    // 年次アーカイブはシステム管理者専用（運営者では非表示＆メニュー番号繰り上げ）
+    document.getElementById('archiveSectionCard').style.display = isSys ? 'block' : 'none';
+    const secNo = isSys ? '７' : '６';
+    document.getElementById('secHeaderTitle').innerText = `${secNo}．${d.roleLabel || getRoleLabel(d.role)} セキュリティ設定`;
 
     document.getElementById('evName').innerText = d.eventName;
     document.getElementById('evDate').innerText = d.eventDate;
@@ -1301,7 +1304,7 @@
 
   async function runArchiveAndReset() {
     const auth = getAuthPayloadBase();
-    if (!auth) return;
+    if (!auth || auth.role !== 'sysadmin') return;
 
     const count = document.getElementById('archRowCount').innerText;
     const sheetName = document.getElementById('archSheetNameInput').value.trim();
