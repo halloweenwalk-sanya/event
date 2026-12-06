@@ -285,7 +285,7 @@
 </div>
 
 <script>
-  // ⚠️ 正常動作している admin.html と同じ WebアプリURL（/exec）へ書き換えてください
+  // ⚠️ 現在正常に動作している GAS WebアプリURL（/exec）へ書き換えてください
   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_f8vuCGQwmsg8N9CcItGBMe1YVWSkhCP5ubdoK8CM4xGxx8yk3RAgIJDBGNu4vI4C/exec';
 
   const STORAGE_TOKEN_KEY = 'hw_sanya_token_v1';
@@ -658,7 +658,6 @@
     } else if (data.config.isGroupPublished) {
       let groupCardsHtml = '';
       if (userTypeStr.includes('スポットのみ')) {
-        // スポットのみ：お菓子スポットのみ表示
         groupCardsHtml += `
           <div class="highlight-card">
             <div style="font-size:0.82rem; color:#cbd5e0;">お菓子スポット（提供スポットのグループ）</div>
@@ -666,7 +665,6 @@
           </div>
         `;
       } else if (userTypeStr.includes('散策のみ')) {
-        // 散策のみ：所属グループ＋準備するお菓子の数
         groupCardsHtml += `
           <div class="highlight-card">
             <div style="font-size:0.82rem; color:#cbd5e0;">所属グループ</div>
@@ -678,7 +676,6 @@
           </div>
         `;
       } else {
-        // 両方：お菓子スポット＋準備するお菓子の数
         groupCardsHtml += `
           <div class="highlight-card">
             <div style="font-size:0.82rem; color:#cbd5e0;">お菓子スポット（所属グループ共通）</div>
@@ -713,9 +710,9 @@
       document.getElementById('menu5').innerHTML = `<div style="color:#cbd5e0;">読み込み中...</div>`;
     }
 
-    // 6. 協力金について
+    // 6. 協力金について（PayPay有効フラグON かつ URL設定時のみ送金ボタン表示）
     let paypayBtnHtml = '';
-    if (data.config.paypayUrl && data.config.paypayUrl.startsWith('http')) {
+    if (data.config.isPaypayEnabled && data.config.paypayUrl && data.config.paypayUrl.startsWith('http')) {
       paypayBtnHtml = `<a href="${escapeHtml(data.config.paypayUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-paypay">PayPayで協力金を送金する</a>`;
     }
     document.getElementById('menu6').innerHTML = `
