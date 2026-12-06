@@ -279,6 +279,17 @@
           <button class="btn-small" onclick="toggleFlag('掲示板公開')">切替</button>
         </div>
       </div>
+
+      <div class="flag-row">
+        <div>
+          <div style="font-weight:bold; font-size:0.9rem;">PayPay送金ボタンの表示</div>
+          <div style="font-size:0.76rem; color:#a0aec0;">マイページ項目6の送金ボタン有効／無効</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="badgePaypay" class="badge-off">無効</span>
+          <button class="btn-small" onclick="toggleFlag('PayPay有効')">切替</button>
+        </div>
+      </div>
     </div>
 
     <!-- 3. イベント基本設定の編集 -->
@@ -298,7 +309,7 @@
         <span class="time-fixed-badge">23:59 固定</span>
       </div>
 
-      <label for="cfgPaypayUrl">PayPay送金URL<span class="hint">https:// から始まる送金リンク（未設定時は空欄）</span></label>
+      <label for="cfgPaypayUrl">PayPay送金URL<span class="hint">https:// から始まる送金リンク（※上の「PayPay送金ボタンの表示」が有効時のみマイページに表示）</span></label>
       <input type="url" id="cfgPaypayUrl" placeholder="https://qr.paypay.ne.jp/...">
 
       <label for="cfgLineUrl">更新通知用LINEオープンチャット URL<span class="hint">マイページ項目7に表示する招待URL</span></label>
@@ -854,6 +865,10 @@
     bBoard.innerText = d.isBoardPublished ? 'ON（公開中）' : 'OFF';
     bBoard.className = d.isBoardPublished ? 'badge-on' : 'badge-off';
 
+    const bPaypay = document.getElementById('badgePaypay');
+    bPaypay.innerText = d.isPaypayEnabled ? '有効' : '無効';
+    bPaypay.className = d.isPaypayEnabled ? 'badge-on' : 'badge-off';
+
     const spotMapEl = document.getElementById('dashSpotMapStatus');
     const routeMapEl = document.getElementById('dashRouteMapStatus');
     spotMapEl.innerHTML = d.spotMapUrl
@@ -870,7 +885,7 @@
     }
 
     document.getElementById('dispAdminEmail').innerText = `現在の2段階認証メール通知先：${d.adminEmailMasked}`;
-    document.getElementById('dispSystemFrom').innerText = `送信元（FROM）設定：${d.systemFromEmail || 'halloweenwalk.sanya+notify@gmail.com'}`;
+    document.getElementById('dispSystemFrom').innerText = `送信元（FROM）設定：${d.systemFromEmail || 'halloweenwalk.sanya@gmail.com'}`;
 
     // システム管理者専用：イベント運営者リセットボックスの表示切替
     const sysBox = document.getElementById('sysOnlyOperatorBox');
@@ -1233,13 +1248,16 @@
   async function toggleFlag(flagKey) {
     const auth = getAuthPayloadBase();
     if (!auth) return;
-    if (!confirm(`「${flagKey}」の公開状態を切り替えますか？`)) return;
+    const confirmMsg = (flagKey === 'PayPay有効')
+      ? 'PayPay送金ボタンの有効／無効を切り替えますか？'
+      : `「${flagKey}」の公開状態を切り替えますか？`;
+    if (!confirm(confirmMsg)) return;
 
     const data = await postAdmin(Object.assign({ action: 'adminToggleFlag', flagKey: flagKey }, auth));
     if (data.success) {
       renderDashboard(data.dashboard);
       showToast(data.message);
-      if (data.changedFlag && data.changedFlag.state === 'ON') {
+      if (data.changedFlag && data.changedFlag.state === 'ON' && flagKey !== 'PayPay有効') {
         const labelMap = {
           'グループ・お菓子公開': '「グループ・準備お菓子数」を公開しました！',
           'マップ公開': '「散策経路・お菓子スポットの地図」を公開しました！',
