@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="robots" content="noindex, nofollow">
+  <title>道路使用許可申請書作成 | 山谷ハロウィンウォーク</title>
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: #1a202c; color: #f7fafc; margin: 0; padding: 16px; line-height: 1.5; padding-bottom: 48px; }
+    .container { max-width: 500px; margin: 0 auto; }
+    .card { background: #2d3748; padding: 20px; border-radius: 12px; margin-bottom: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.3); }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.85rem; background: #1f2937; padding: 10px 12px; border-radius: 8px; }
+    .header-bar a { color: #fbd38d; text-decoration: none; font-weight: bold; }
+    h1 { margin: 0 0 6px; color: #ff9800; font-size: 1.2rem; text-align: center; }
+    h2 { margin: 0 0 12px; color: #fbd38d; font-size: 1rem; border-bottom: 1px solid #4a5568; padding-bottom: 6px; }
+    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; color: #e2e8f0; }
+    .hint { font-size: 0.75rem; color: #a0aec0; font-weight: normal; display: block; margin-top: 2px; }
+    input, select { width: 100%; padding: 11px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #4a5568; background: #1f2937; color: #fff; font-size: 0.95rem; }
+    input[type="date"] { color-scheme: dark; }
+    .btn { width: 100%; padding: 13px; background: #ff7a00; color: #fff; border: none; border-radius: 8px; font-size: 0.96rem; font-weight: bold; cursor: pointer; display: block; text-align: center; text-decoration: none; margin-bottom: 10px; }
+    .btn:last-child { margin-bottom: 0; }
+    .btn:disabled { background: #718096; cursor: not-allowed; }
+    .btn-green { background: #2f855a; }
+    .btn-blue { background: #2b6cb0; }
+    .privacy-box { background: #173026; border: 1px solid #48bb78; color: #c6f6d5; padding: 10px 12px; border-radius: 8px; font-size: 0.8rem; margin-bottom: 14px; }
+    .preview-box { background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 12px; margin-bottom: 14px; font-size: 0.82rem; color: #cbd5e0; }
+    .preview-box strong { color: #fbd38d; }
+    .result-box { background: #172554; border: 1.5px solid #63b3ed; border-radius: 10px; padding: 14px; margin-top: 14px; display: none; }
+    .msg-error { color: #fc8181; font-size: 0.85rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-bar">
+    <a href="./admin.html">← 管理画面へ戻る</a>
+    <span style="color:#a0aec0;">道路使用許可申請書（PDF）</span>
+  </div>
+
+  <div id="unauthSection" class="card" style="display:none; text-align:center;">
+    <div style="color:#fc8181; margin-bottom:12px;">管理者ログインが必要です。</div>
+    <a href="./admin.html" class="btn">管理画面からログインする</a>
+  </div>
+
+  <div id="mainSection" class="card" style="display:none;">
+    <h1>🚓 道路使用許可申請書 作成</h1>
+
+    <div class="privacy-box">
+      🔒 入力した住所・氏名・電話番号はPDF生成時のみ一時的に差し込まれ、スプレッドシートやGoogleドライブには一切保存されません。
+    </div>
+
+    <h2>１．日付の設定</h2>
+
+    <label for="yearFormat">年の表記形式</label>
+    <select id="yearFormat" onchange="updateDatePreview()">
+      <option value="wareki" selected>和暦（例：令和8）※警察署提出用の標準</option>
+      <option value="seireki">西暦（例：2026）</option>
+    </select>
+
+    <label for="applyDate">申請日（警察署へ提出する日）</label>
+    <input type="date" id="applyDate" onchange="updateDatePreview()">
+
+    <label for="eventDate1">実施日１（本番日）<span class="hint">※時間はテンプレート側の「16時から19時まで」が適用されます</span></label>
+    <input type="date" id="eventDate1" onchange="updateDatePreview()">
+
+    <label for="eventDate2">実施日２（雨天予備日）<span class="hint">※本番日と同じ年の予備日を選択してください（空欄も可）</span></label>
+    <input type="date" id="eventDate2" onchange="updateDatePreview()">
+
+    <div id="datePreview" class="preview-box"></div>
+
+    <h2>２．申請者（兼 現場責任者）情報</h2>
+
+    <label for="applicantAddress">住所<span class="hint">申請者欄・現場責任者欄の両方に差し込まれます</span></label>
+    <input type="text" id="applicantAddress" placeholder="例：〇〇市〇〇 6001-1">
+
+    <label for="applicantName">氏名</label>
+    <input type="text" id="applicantName" placeholder="例：山田 太郎">
+
+    <label for="applicantPhone">電話番号（現場責任者欄）</label>
+    <input type="tel" id="applicantPhone" placeholder="例：090-1234-5678">
+
+    <button id="generateBtn" class="btn" onclick="generatePermitPdf()">📄 申請書PDFを作成する（正・副2ページ）</button>
+    <div id="formMsg" class="msg-error"></div>
+
+    <div id="resultBox" class="result-box">
+      <div style="font-weight:bold; color:#90cdf4; margin-bottom:10px;">✅ PDFの作成が完了しました！</div>
+      <a id="downloadLink" href="#" download="" class="btn btn-green">⬇️ PDFをダウンロードする</a>
+      <a id="previewLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-blue">👁️ 別タブで内容を確認する</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ⚠️ 現在正常に動作している GAS WebアプリURL（/exec）へ書き換えてください
+  const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbw_f8vuCGQwmsg8N9CcItGBMe1YVWSkhCP5ubdoK8CM4xGxx8yk3RAgIJDBGNu4vI4C/exec';
+  const SESSION_HASH_KEY = 'hw_sanya_admin_hash_v1';
+  const SHARED_HASH_KEY = 'hw_admin_hash';
+
+  let currentPdfBlobUrl = '';
+
+  window.onload = function() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY) || sessionStorage.getItem(SHARED_HASH_KEY);
+    if (!hash) {
+      document.getElementById('unauthSection').style.display = 'block';
+      return;
+    }
+
+    const today = new Date();
+    const ymd = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    document.getElementById('applyDate').value = ymd;
+
+    updateDatePreview();
+    document.getElementById('mainSection').style.display = 'block';
+  };
+
+  function formatYearStr(yearNum, mode) {
+    if (mode === 'seireki') return String(yearNum);
+    const reiwa = yearNum - 2018;
+    return reiwa === 1 ? '令和元' : `令和${reiwa}`;
+  }
+
+  function parseYmd(val) {
+    const m = String(val || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+  }
+
+  function updateDatePreview() {
+    const mode = document.getElementById('yearFormat').value;
+    const a = parseYmd(document.getElementById('applyDate').value);
+    const e1 = parseYmd(document.getElementById('eventDate1').value);
+    const e2 = parseYmd(document.getElementById('eventDate2').value);
+
+    const lines = [];
+    if (a) {
+      lines.push(`・申請日：<strong>${formatYearStr(a.y, mode)}年 ${a.m}月 ${a.d}日</strong>`);
+    } else {
+      lines.push('・申請日：未選択');
+    }
+
+    if (e1) {
+      const yStr = formatYearStr(e1.y, mode);
+      lines.push(`・期間１：<strong>${yStr}年 ${e1.m}月 ${e1.d}日 16時〜19時</strong>`);
+      if (e2) {
+        lines.push(`・期間２：<strong>${yStr}年 ${e2.m}月 ${e2.d}日 16時〜19時</strong>`);
+      } else {
+        lines.push('・期間２：予備日なし（月・日は空欄で出力）');
+      }
+    } else {
+      lines.push('・期間１：未選択');
+    }
+
+    document.getElementById('datePreview').innerHTML = lines.join('<br>');
+  }
+
+  function base64ToPdfBlob(base64) {
+    const binStr = atob(base64);
+    const len = binStr.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binStr.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: 'application/pdf' });
+  }
+
+  async function generatePermitPdf() {
+    const hash = sessionStorage.getItem(SESSION_HASH_KEY) || sessionStorage.getItem(SHARED_HASH_KEY);
+    if (!hash) {
+      alert('セッションが切れました。管理画面からログインし直してください。');
+      location.href = './admin.html';
+      return;
+    }
+
+    const mode = document.getElementById('yearFormat').value;
+    const a = parseYmd(document.getElementById('applyDate').value);
+    const e1 = parseYmd(document.getElementById('eventDate1').value);
+    const e2 = parseYmd(document.getElementById('eventDate2').value);
+    const address = document.getElementById('applicantAddress').value.trim();
+    const name = document.getElementById('applicantName').value.trim();
+    const phone = document.getElementById('applicantPhone').value.trim();
+    const msg = document.getElementById('formMsg');
+    const btn = document.getElementById('generateBtn');
+    const resultBox = document.getElementById('resultBox');
+
+    msg.innerText = '';
+    resultBox.style.display = 'none';
+
+    if (!a) { msg.innerText = '申請日を選択してください。'; return; }
+    if (!e1) { msg.innerText = '実施日１（本番日）を選択してください。'; return; }
+    if (!address || !name || !phone) {
+      msg.innerText = '住所・氏名・電話番号をすべて入力してください。';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'PDFを作成中...（5〜10秒かかります）';
+
+    try {
+      const payload = {
+        action: 'adminGeneratePermitPdf',
+        passwordHash: hash,
+        applyYear: formatYearStr(a.y, mode),
+        applyMonth: String(a.m),
+        applyDay: String(a.d),
+        eventYear: formatYearStr(e1.y, mode),
+        eventMonth1: String(e1.m),
+        eventDay1: String(e1.d),
+        eventMonth2: e2 ? String(e2.m) : '',
+        eventDay2: e2 ? String(e2.d) : '',
+        applicantAddress: address,
+        applicantName: name,
+        applicantPhone: phone
+      };
+
+      const res = await fetch(GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (e) {
+        throw new Error('通信エラー: ' + text.replace(/<[^>]*>/g, '').slice(0, 80));
+      }
+
+      if (!data.success) {
+        msg.innerText = data.message || 'PDF作成に失敗しました。';
+        return;
+      }
+
+      if (currentPdfBlobUrl) URL.revokeObjectURL(currentPdfBlobUrl);
+      const blob = base64ToPdfBlob(data.pdfBase64);
+      currentPdfBlobUrl = URL.createObjectURL(blob);
+
+      const dl = document.getElementById('downloadLink');
+      dl.href = currentPdfBlobUrl;
+      dl.download = data.fileName || '道路使用許可申請書.pdf';
+
+      const pv = document.getElementById('previewLink');
+      pv.href = currentPdfBlobUrl;
+
+      resultBox.style.display = 'block';
+      dl.click();
+    } catch (e) {
+      msg.innerText = e.message || '通信エラーが発生しました。';
+    } finally {
+      btn.disabled = false;
+      btn.innerText = '📄 申請書PDFを作成する（正・副2ページ）';
+    }
+  }
+</script>
+</body>
+</html>
