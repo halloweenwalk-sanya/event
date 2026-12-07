@@ -15,11 +15,14 @@
     .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 0.85rem; background: #1f2937; padding: 10px 12px; border-radius: 8px; }
     .header-bar a { color: #fbd38d; text-decoration: none; font-weight: bold; }
     h1 { margin: 0 0 6px; color: #ff9800; font-size: 1.2rem; text-align: center; }
-    h2 { margin: 0 0 12px; color: #fbd38d; font-size: 1rem; border-bottom: 1px solid #4a5568; padding-bottom: 6px; }
+    h2 { margin: 16px 0 12px; color: #fbd38d; font-size: 1rem; border-bottom: 1px solid #4a5568; padding-bottom: 6px; }
     label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 6px; color: #e2e8f0; }
     .hint { font-size: 0.75rem; color: #a0aec0; font-weight: normal; display: block; margin-top: 2px; }
     input, select { width: 100%; padding: 11px 12px; margin-bottom: 12px; border-radius: 8px; border: 1px solid #4a5568; background: #1f2937; color: #fff; font-size: 0.95rem; }
+    input:disabled { opacity: 0.65; cursor: not-allowed; }
     input[type="date"] { color-scheme: dark; }
+    .check-row { display: flex; align-items: center; gap: 8px; background: #1f2937; border: 1px solid #4a5568; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; cursor: pointer; font-size: 0.86rem; color: #e2e8f0; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: #ff7a00; cursor: pointer; }
     .btn { width: 100%; padding: 13px; background: #ff7a00; color: #fff; border: none; border-radius: 8px; font-size: 0.96rem; font-weight: bold; cursor: pointer; display: block; text-align: center; text-decoration: none; margin-bottom: 10px; }
     .btn:last-child { margin-bottom: 0; }
     .btn:disabled { background: #718096; cursor: not-allowed; }
@@ -71,16 +74,29 @@
 
     <div id="datePreview" class="preview-box"></div>
 
-    <h2>２．申請者（兼 現場責任者）情報</h2>
+    <h2>２．申請者情報</h2>
 
-    <label for="applicantAddress">住所<span class="hint">申請者欄・現場責任者欄の両方に差し込まれます</span></label>
-    <input type="text" id="applicantAddress" placeholder="例：〇〇市〇〇 6001-1">
+    <label for="applicantAddress">申請者 住所</label>
+    <input type="text" id="applicantAddress" placeholder="例：〇〇市〇〇 6001-1" oninput="syncManagerIfChecked()">
 
-    <label for="applicantName">氏名</label>
-    <input type="text" id="applicantName" placeholder="例：山田 太郎">
+    <label for="applicantName">申請者 氏名</label>
+    <input type="text" id="applicantName" placeholder="例：山田 太郎" oninput="syncManagerIfChecked()">
 
-    <label for="applicantPhone">電話番号（現場責任者欄）</label>
-    <input type="tel" id="applicantPhone" placeholder="例：090-1234-5678">
+    <h2>３．現場責任者情報</h2>
+
+    <label class="check-row">
+      <input type="checkbox" id="sameAsApplicant" onchange="onSameAsApplicantToggle()">
+      <span>申請者と同じ住所・氏名を使う</span>
+    </label>
+
+    <label for="managerAddress">現場責任者 住所</label>
+    <input type="text" id="managerAddress" placeholder="例：〇〇市〇〇 6002-3">
+
+    <label for="managerName">現場責任者 氏名</label>
+    <input type="text" id="managerName" placeholder="例：佐藤 花子">
+
+    <label for="managerPhone">現場責任者 電話番号</label>
+    <input type="tel" id="managerPhone" placeholder="例：090-1234-5678">
 
     <button id="generateBtn" class="btn" onclick="generatePermitPdf()">📄 申請書PDFを作成する（正・副2ページ）</button>
     <div id="formMsg" class="msg-error"></div>
@@ -115,6 +131,28 @@
     updateDatePreview();
     document.getElementById('mainSection').style.display = 'block';
   };
+
+  function onSameAsApplicantToggle() {
+    const checked = document.getElementById('sameAsApplicant').checked;
+    const mAddr = document.getElementById('managerAddress');
+    const mName = document.getElementById('managerName');
+
+    if (checked) {
+      mAddr.value = document.getElementById('applicantAddress').value;
+      mName.value = document.getElementById('applicantName').value;
+      mAddr.disabled = true;
+      mName.disabled = true;
+    } else {
+      mAddr.disabled = false;
+      mName.disabled = false;
+    }
+  }
+
+  function syncManagerIfChecked() {
+    if (!document.getElementById('sameAsApplicant').checked) return;
+    document.getElementById('managerAddress').value = document.getElementById('applicantAddress').value;
+    document.getElementById('managerName').value = document.getElementById('applicantName').value;
+  }
 
   function formatYearStr(yearNum, mode) {
     if (mode === 'seireki') return String(yearNum);
@@ -178,9 +216,11 @@
     const a = parseYmd(document.getElementById('applyDate').value);
     const e1 = parseYmd(document.getElementById('eventDate1').value);
     const e2 = parseYmd(document.getElementById('eventDate2').value);
-    const address = document.getElementById('applicantAddress').value.trim();
-    const name = document.getElementById('applicantName').value.trim();
-    const phone = document.getElementById('applicantPhone').value.trim();
+    const applicantAddress = document.getElementById('applicantAddress').value.trim();
+    const applicantName = document.getElementById('applicantName').value.trim();
+    const managerAddress = document.getElementById('managerAddress').value.trim();
+    const managerName = document.getElementById('managerName').value.trim();
+    const managerPhone = document.getElementById('managerPhone').value.trim();
     const msg = document.getElementById('formMsg');
     const btn = document.getElementById('generateBtn');
     const resultBox = document.getElementById('resultBox');
@@ -190,8 +230,12 @@
 
     if (!a) { msg.innerText = '申請日を選択してください。'; return; }
     if (!e1) { msg.innerText = '実施日１（本番日）を選択してください。'; return; }
-    if (!address || !name || !phone) {
-      msg.innerText = '住所・氏名・電話番号をすべて入力してください。';
+    if (!applicantAddress || !applicantName) {
+      msg.innerText = '申請者の住所・氏名をすべて入力してください。';
+      return;
+    }
+    if (!managerAddress || !managerName || !managerPhone) {
+      msg.innerText = '現場責任者の住所・氏名・電話番号をすべて入力してください。';
       return;
     }
 
@@ -210,9 +254,11 @@
         eventDay1: String(e1.d),
         eventMonth2: e2 ? String(e2.m) : '',
         eventDay2: e2 ? String(e2.d) : '',
-        applicantAddress: address,
-        applicantName: name,
-        applicantPhone: phone
+        applicantAddress: applicantAddress,
+        applicantName: applicantName,
+        managerAddress: managerAddress,
+        managerName: managerName,
+        managerPhone: managerPhone
       };
 
       const res = await fetch(GAS_API_URL, {
